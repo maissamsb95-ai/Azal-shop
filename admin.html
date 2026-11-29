@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AZAL SHOP | Admin Dashboard</title>
+<title>AZAL SHOP | لوحة الإدارة</title>
 
 <!-- AZAL ADMIN FAVICON - START -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23173a63'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='Georgia' font-size='42' font-weight='bold' fill='%23ffffff'%3EA%3C/text%3E%3C/svg%3E">
@@ -215,6 +215,20 @@ input:focus,select:focus,textarea:focus{border-color:#3975ad}
  .top h2{font-size:17px}
 }
 </style>
+
+<style id="azal-admin-arabic">
+  html, body { direction: rtl !important; }
+  body { text-align: right; }
+  .top, .tabs, .status-row, .order-head, .actions,
+  .azal-extra-tabs, .azal-offer-controls { direction: rtl; }
+  label, input, select, textarea { text-align: right; }
+  input[type="email"] { direction: ltr; text-align: left; }
+  input[type="number"] { direction: ltr; text-align: right; }
+  .logo, .login-card h3, .msg { text-align: center; }
+  .tab { direction: rtl; }
+  .order-items { text-align: right; }
+</style>
+
 </head>
 
 <body>

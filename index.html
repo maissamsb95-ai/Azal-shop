@@ -5850,17 +5850,21 @@ header{background:rgba(246,250,254,.97);border-bottom-color:#cbdbe8}
   const previousRender=renderProducts;
   renderProducts=function(){
     const query=(document.getElementById("search")?.value||"").trim();
-    const shouldShow=Boolean(currentCategory || query || showFavoritesOnly);
-    section.hidden=!shouldShow;
-    if(!shouldShow){
+    const shouldCheck=Boolean(currentCategory || query || showFavoritesOnly);
+    if(!shouldCheck){
+      section.hidden=true;
       if(grid) grid.innerHTML="";
       if(title) title.textContent="";
       if(count) count.textContent="";
       return;
     }
-    return previousRender.apply(this,arguments);
+    const result=previousRender.apply(this,arguments);
+    // لا نعرض صندوق القسم أو عدّاد المنتجات إذا كانت النتيجة صفرًا.
+    const hasProducts=Boolean(grid && grid.querySelector(".product"));
+    section.hidden=!hasProducts;
+    return result;
   };
-  section.hidden=!Boolean(currentCategory || (document.getElementById("search")?.value||"").trim() || showFavoritesOnly);
+  section.hidden=true;
 })();
 </script>
 

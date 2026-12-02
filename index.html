@@ -1316,6 +1316,45 @@ function normalizeSearchText(value){
     .trim();
 }
 
+// كلمات متقاربة حتى تظهر المنتجات المرتبطة حتى لو اختلف اسم البحث.
+const searchRelatedWords = [
+  ["شال","شالات","حجاب","طرحة","وشاح","سكارف"],
+  ["شنطة","شنط","حقيبة","جزدان","محفظة","بوك"],
+  ["عطر","عطور","برفان","بخاخ","سبريه","بودي ميست"],
+  ["ميكب","مكياج","تجميل","روج","حمرة","حومرة","بلاشر","مسكارا"],
+  ["اسدال","إسدال","صلاة","طقم صلاة","لباس صلاة","ملابس صلاة"],
+  ["اسوارة","إسوارة","سوار","أساور","اساور","اكسسوار","إكسسوار"],
+  ["حلق","أقراط","قرط","حلقان"],
+  ["سنسال","سلسال","قلادة","عقد"," necklace"],
+  ["كريم","بشرة","سكين كير","عناية","ترطيب"],
+  ["ساعة","ساعات","watch"],
+  ["اطفال","أطفال","طفل","بنات","صغار"]
+].map(group=>group.map(normalizeSearchText));
+
+function searchTermMatches(term, searchable){
+  if(searchable.includes(term)) return true;
+  const group=searchRelatedWords.find(words=>words.includes(term));
+  if(group && group.some(word=>searchable.includes(word))) return true;
+  // يتسامح مع اختلاف حرف واحد في الكلمات الطويلة فقط.
+  if(term.length>=5){
+    return searchable.split(" ").some(word=>{
+      if(Math.abs(word.length-term.length)>1) return false;
+      let i=0,j=0,errors=0;
+      while(i<term.length && j<word.length){
+        if(term[i]===word[j]){i++;j++;continue;}
+        errors++;
+        if(errors>1) return false;
+        if(term.length>word.length)i++;
+        else if(word.length>term.length)j++;
+        else {i++;j++;}
+      }
+      if(i<term.length || j<word.length) errors++;
+      return errors<=1;
+    });
+  }
+  return false;
+}
+
 function renderProducts(){
   const rawQuery=document.getElementById("search").value.trim();
   const query=normalizeSearchText(rawQuery);
@@ -1333,7 +1372,7 @@ function renderProducts(){
       : "";
     const searchable=normalizeSearchText(rawText+" "+englishText);
 
-    return categoryOK && (!terms.length || terms.every(term=>searchable.includes(term)));
+    return categoryOK && (!terms.length || terms.every(term=>searchTermMatches(term,searchable)));
   });
 
   document.getElementById("productsTitle").textContent=
@@ -6073,6 +6112,58 @@ const newest = products
     }
   });
   observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["placeholder","title","aria-label","alt"]});
+})();
+</script>
+
+<style id="azal-image-and-scroll-polish">
+/* إظهار صورة المنتج كاملة بدل قصّ أطرافها */
+.product-image{background:#f7f9fc!important}
+.product-image img{
+  object-fit:contain!important;
+  padding:9px;
+}
+/* صور الأقسام تظهر كاملة داخل بطاقات أنيقة */
+.category-card{
+  background:linear-gradient(145deg,#f5f9fc,#e5eef6)!important;
+  min-height:260px;
+}
+.category-card img{
+  object-fit:contain!important;
+  object-position:center center;
+  padding:10px 10px 48px;
+}
+.category-card:before{
+  background:linear-gradient(180deg,rgba(12,34,55,0) 38%,rgba(12,34,55,.12) 58%,rgba(12,34,55,.86) 100%)!important;
+}
+.category-card h3,.category-card span{z-index:1}
+.category-card{animation:azalCategoryIn .65s ease both}
+.category-card:nth-child(2n){animation-delay:.07s}
+.category-card:nth-child(3n){animation-delay:.14s}
+@keyframes azalCategoryIn{
+  from{opacity:0;transform:translateY(22px) scale(.98)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+#shop .section-title{animation:azalFade .7s ease both}
+@media(max-width:700px){
+  .category-card{min-height:175px}
+  .category-card img{padding:7px 7px 43px}
+  .product-image img{padding:5px}
+}
+</style>
+<script>
+/* ظهور بطاقات الأقسام تدريجيًا عند الوصول إليها أثناء التمرير */
+(function(){
+  const section=document.getElementById("shop");
+  if(!section || !("IntersectionObserver" in window)) return;
+  const reveal=new IntersectionObserver(entries=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        section.classList.add("azal-sections-seen");
+        reveal.disconnect();
+      }
+    });
+  },{threshold:.12});
+  reveal.observe(section);
 })();
 </script>
 </body>

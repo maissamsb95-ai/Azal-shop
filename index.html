@@ -961,7 +961,24 @@ footer{
       .cart-info,.favorites-head,.favorites-head-copy{direction:rtl!important;text-align:right!important}
       #favoritesDrawerItems .cart-row{direction:rtl!important}
       .newsletter-box{direction:rtl}
-    </style></head>
+    
+/* AZAL mobile dropdown navigation */
+.azal-menu-toggle{display:none;border:0;background:transparent;color:#173a63;padding:12px 18px;cursor:pointer;align-items:center;justify-content:center;gap:5px;flex-direction:column}
+.azal-menu-toggle span{display:block;width:25px;height:2.5px;border-radius:4px;background:#173a63;transition:transform .2s,opacity .2s}
+@media(max-width:700px){
+  .navbar{position:relative;min-height:48px;display:flex;justify-content:flex-start;align-items:center}
+  .azal-menu-toggle{display:flex;min-width:58px;min-height:48px}
+  .navbar-inner{display:none!important;position:absolute;z-index:1000;top:100%;right:10px;left:10px;max-width:none;min-height:0;padding:9px 0;gap:0;overflow:visible;white-space:normal;flex-direction:column;align-items:stretch;justify-content:flex-start;background:rgba(255,255,255,.98);border:1px solid #dce7f0;border-radius:13px;box-shadow:0 14px 35px rgba(21,58,99,.16)}
+  .navbar-inner.azal-menu-open{display:flex!important}
+  .navbar-inner button{width:100%;text-align:right;padding:13px 20px;border-bottom:1px solid #edf2f6;font-size:14px}
+  .navbar-inner button:last-child{border-bottom:0}
+  .navbar-inner button::after{display:none}
+  .azal-menu-toggle.azal-menu-active span:nth-child(1){transform:translateY(7.5px) rotate(45deg)}
+  .azal-menu-toggle.azal-menu-active span:nth-child(2){opacity:0}
+  .azal-menu-toggle.azal-menu-active span:nth-child(3){transform:translateY(-7.5px) rotate(-45deg)}
+}
+
+</style></head>
 
 <body>
 
@@ -992,8 +1009,11 @@ footer{
 
   </div>
 
-  <nav class="navbar">
-    <div class="navbar-inner">
+  <nav class="navbar" id="azalMainNav">
+    <button class="azal-menu-toggle" id="azalMenuToggle" type="button" aria-label="فتح القائمة" aria-expanded="false" aria-controls="azalMenuPanel">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="navbar-inner" id="azalMenuPanel">
       <button onclick="goCategory('الكل')">الرئيسية</button>
       <button onclick="goCategory('شالات')">الشالات</button>
       <button onclick="goCategory('مكملات حجاب')">مكملات الحجاب</button>
@@ -5843,6 +5863,34 @@ header{background:rgba(246,250,254,.97);border-bottom-color:#cbdbe8}
   section.hidden=!Boolean(currentCategory || (document.getElementById("search")?.value||"").trim() || showFavoritesOnly);
 })();
 </script>
+
+<script id="azal-mobile-menu-script">
+(function(){
+  const toggle=document.getElementById("azalMenuToggle");
+  const panel=document.getElementById("azalMenuPanel");
+  if(!toggle||!panel)return;
+  function closeMenu(){
+    panel.classList.remove("azal-menu-open");
+    toggle.classList.remove("azal-menu-active");
+    toggle.setAttribute("aria-expanded","false");
+    toggle.setAttribute("aria-label","فتح القائمة");
+  }
+  toggle.addEventListener("click",function(){
+    const open=!panel.classList.contains("azal-menu-open");
+    panel.classList.toggle("azal-menu-open",open);
+    toggle.classList.toggle("azal-menu-active",open);
+    toggle.setAttribute("aria-expanded",String(open));
+    toggle.setAttribute("aria-label",open?"إغلاق القائمة":"فتح القائمة");
+  });
+  panel.addEventListener("click",function(event){
+    if(event.target.closest("button"))closeMenu();
+  });
+  document.addEventListener("click",function(event){
+    if(!event.target.closest("#azalMainNav"))closeMenu();
+  });
+})();
+</script>
+
 </body>
 </html>
 

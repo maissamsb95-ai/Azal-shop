@@ -1258,9 +1258,19 @@ function renderCategories(){
   box.innerHTML = categoryList.map((cat, index) => {
     if (cat === "الكل") return "";
 
-    const categoryProduct = products.find(p =>
-      p.category === cat && p.image_url
-    );
+    const preferredCategoryProducts = {
+      "شالات": "شال مودال الغزال",
+      "مكملات حجاب": "بلوزة بدي نص كم",
+      "إكسسوارات نسائية": "اسوارة فان كليف ستانلس27",
+      "شنط وجزادين": "شنطة 513",
+      "عطور": "عطر حياتي",
+      "ميكب أب وسكين كير": "بكيج ميكب يارا",
+      "قسم الأطفال": "حلق اطفال كبس"
+    };
+    const preferredName = preferredCategoryProducts[cat];
+    const categoryProduct = (preferredName
+      ? products.find(p => p.category === cat && p.name === preferredName && p.image_url)
+      : null) || products.find(p => p.category === cat && p.image_url);
     const image = categoryProduct?.image_url || "";
 
     return `

@@ -3819,12 +3819,33 @@ document.querySelectorAll(".perk-icon").forEach((el,i)=>{
 }
 .azal-new-image{
   position:relative;
+  min-height:220px;
+  aspect-ratio:1/1;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  background:linear-gradient(145deg,#edf4fa,#dce9f4);
 }
 .azal-new-image img{
   width:100%;
-  aspect-ratio:1/1;
-  object-fit:cover;
+  height:100%;
+  min-height:220px;
+  object-fit:contain;
+  object-position:center;
+  padding:12px;
   display:block;
+}
+.azal-new-image-missing:after{
+  content:"AZAL 🦋";
+  color:#7894ad;
+  font-family:"Playfair Display",serif;
+  font-size:25px;
+  letter-spacing:4px;
+}
+.azal-new-info .azal-new-category{
+  color:#8499ac;
+  font-size:11px;
+  margin-bottom:5px;
 }
 .azal-new-badge{
   position:absolute;
@@ -3924,11 +3945,13 @@ const newest = products
           <div class="azal-new-image">
             <img src="${escapeHTML(p.image_url)}"
                  alt="${escapeHTML(p.name||"منتج")}"
-                 loading="lazy">
+                 loading="lazy"
+                 onerror="this.style.display='none';this.parentElement.classList.add('azal-new-image-missing')">
             <span class="azal-new-badge">جديد ✨</span>
           </div>
           <div class="azal-new-info">
-            <h3>${escapeHTML(p.name||"منتج")}</h3>
+            <div class="azal-new-category">${escapeHTML(p.category||"مختارات أزل")}</div>
+            <h3>${escapeHTML(p.name||"قطعة مختارة من أزل")}</h3>
             <div class="azal-new-price">
               ${Number(p.price||0).toFixed(0)} ₪
             </div>

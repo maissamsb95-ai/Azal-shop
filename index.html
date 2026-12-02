@@ -1194,7 +1194,7 @@ const categoryList = [
 ];
 
 let products=[];
-let currentCategory="الكل";
+let currentCategory="";
 
 let cart=JSON.parse(localStorage.getItem("azal_cart")||"[]");
 
@@ -1300,8 +1300,16 @@ function selectCategory(index){
 }
 
 function goCategory(name){
+  if(name==="الكل"){
+    showFavoritesOnly=false;
+    currentCategory="";
+    renderCategories();
+    renderProducts();
+    document.getElementById("shop").scrollIntoView({behavior:"smooth"});
+    return;
+  }
   const i=categoryList.indexOf(name);
-  selectCategory(i<0?0:i);
+  if(i>=0) selectCategory(i);
 }
 
 function normalizeSearchText(value){
@@ -1360,9 +1368,18 @@ function renderProducts(){
   const query=normalizeSearchText(rawQuery);
   const terms=query.split(/\\s+/).filter(Boolean);
 
+  const box=document.getElementById("products");
+
+  // لا نعرض كل المنتجات تلقائيًا؛ اختاري قسمًا أولًا.
+  if(!currentCategory && !query){
+    document.getElementById("productsTitle").textContent="اختاري قسمك";
+    document.getElementById("productsCount").textContent="تصفّحي الأقسام";
+    box.innerHTML='<div class="empty">اختاري أحد الأقسام بالأعلى لعرض منتجاته 🦋</div>';
+    return;
+  }
+
   const filtered=products.filter(p=>{
-    // البحث يتجاوز القسم المحدد حتى تظهر النتائج من كل المتجر.
-    const categoryOK=!!query ||
+    const categoryOK=!currentCategory ||
       currentCategory==="الكل" ||
       p.category===currentCategory;
 
@@ -1381,8 +1398,6 @@ function renderProducts(){
 
   document.getElementById("productsCount").textContent=
     `${filtered.length} products`;
-
-  const box=document.getElementById("products");
 
   if(!filtered.length){
     box.innerHTML=query

@@ -395,24 +395,37 @@ header{
 
 .category-card{
   position:relative;
-  min-height:165px;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  min-height:245px;
   border:1px solid var(--line);
-  background:linear-gradient(145deg,#f9fcfe,#eaf3f9);
+  background:linear-gradient(145deg,#eaf3f9,#dce9f3);
   overflow:hidden;
   padding:22px;
   text-align:right;
-  transition:.3s;
+  color:#fff;
+  isolation:isolate;
+  transition:transform .35s,box-shadow .35s;
 }
 
-.category-card:after{
-  content:"";
-  width:120px;
-  height:120px;
-  border-radius:50%;
+.category-card img{
   position:absolute;
-  left:-30px;
-  bottom:-45px;
-  background:rgba(74,120,159,.08);
+  inset:0;
+  z-index:-2;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  transition:transform .55s;
+}
+
+.category-card:before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background:linear-gradient(180deg,rgba(12,34,55,.02) 18%,rgba(12,34,55,.18) 48%,rgba(12,34,55,.82) 100%);
+  transition:background .3s;
 }
 
 .category-card:hover{
@@ -420,29 +433,42 @@ header{
   box-shadow:var(--shadow);
 }
 
-.category-card.active{
-  background:var(--navy);
-  color:#fff;
-}
+.category-card:hover img{transform:scale(1.07)}
 
-.category-number{
-  color:#9cb2c5;
-  font-size:11px;
+.category-card.active:before{
+  background:linear-gradient(180deg,rgba(12,34,55,.12),rgba(12,34,55,.88));
 }
-
-.category-card.active .category-number{color:#cbd8e4}
 
 .category-card h3{
-  margin:25px 0 5px;
-  font-size:17px;
+  position:relative;
+  margin:0 0 5px;
+  color:#fff;
+  font-size:18px;
+  font-weight:700;
+  text-shadow:0 2px 12px rgba(0,0,0,.2);
 }
 
 .category-card span{
+  position:relative;
+  color:rgba(255,255,255,.88);
   font-size:11px;
-  color:var(--muted);
 }
 
-.category-card.active span{color:#d7e2ec}
+.category-card .category-arrow{
+  position:absolute;
+  top:15px;
+  left:15px;
+  width:31px;
+  height:31px;
+  display:grid;
+  place-items:center;
+  border:1px solid rgba(255,255,255,.55);
+  border-radius:50%;
+  color:#fff;
+  background:rgba(21,58,99,.22);
+  font-size:17px;
+  opacity:.9;
+}
 
 .promo{
   margin:20px auto 0;
@@ -1163,10 +1189,8 @@ const categoryList = [
   "ساعات",
   "الهدايا",
   "عطور",
-    "ميكب أب وسكين كير",
-  "فيزون ستاتي",
-  "قسم الأطفال",
-  "القسم الشتوي"
+  "ميكب أب وسكين كير",
+  "قسم الأطفال"
 ];
 
 let products=[];
@@ -1234,12 +1258,20 @@ function renderCategories(){
   box.innerHTML = categoryList.map((cat, index) => {
     if (cat === "الكل") return "";
 
+    const categoryProduct = products.find(p =>
+      p.category === cat && p.image_url
+    );
+    const image = categoryProduct?.image_url || "";
+
     return `
       <button class="category-card ${cat === currentCategory ? "active" : ""}"
-        onclick="selectCategory(${index})">
+        onclick="selectCategory(${index})"
+        aria-label="تسوّقي قسم ${escapeHTML(cat)}">
 
+        ${image ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(cat)}" loading="lazy">` : ""}
+
+        <span class="category-arrow" aria-hidden="true">←</span>
         <h3>${escapeHTML(cat)}</h3>
-
         <span>تسوّقي القسم</span>
       </button>
     `;

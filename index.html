@@ -5786,6 +5786,32 @@ header{background:rgba(246,250,254,.97);border-bottom-color:#cbdbe8}
 })();
 </script>
 
+<style id="azal-hide-empty-products-section">
+#productsSection[hidden]{display:none!important}
+</style>
+<script id="azal-category-products-visibility">
+(function(){
+  const section=document.getElementById("productsSection");
+  const grid=document.getElementById("products");
+  const title=document.getElementById("productsTitle");
+  const count=document.getElementById("productsCount");
+  if(!section || typeof renderProducts!=="function") return;
+  const previousRender=renderProducts;
+  renderProducts=function(){
+    const query=(document.getElementById("search")?.value||"").trim();
+    const shouldShow=Boolean(currentCategory || query || showFavoritesOnly);
+    section.hidden=!shouldShow;
+    if(!shouldShow){
+      if(grid) grid.innerHTML="";
+      if(title) title.textContent="";
+      if(count) count.textContent="";
+      return;
+    }
+    return previousRender.apply(this,arguments);
+  };
+  section.hidden=!Boolean(currentCategory || (document.getElementById("search")?.value||"").trim() || showFavoritesOnly);
+})();
+</script>
 </body>
 </html>
 

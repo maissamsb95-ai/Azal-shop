@@ -270,6 +270,14 @@ header{
   box-shadow:0 12px 25px rgba(21,58,99,.2);
 }
 
+
+/* AZAL hero butterfly artwork */
+.hero-butterfly-wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.hero-butterfly{width:min(100%,510px);height:auto;filter:drop-shadow(0 24px 28px rgba(23,58,99,.2));animation:azalButterflyFloat 5s ease-in-out infinite;}
+.butterfly-wordmark{margin-top:-4px;color:#173a63;font-family:"Playfair Display",serif;font-size:35px;letter-spacing:13px;font-weight:700;text-shadow:0 8px 22px rgba(23,58,99,.12);}
+@keyframes azalButterflyFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-12px) rotate(1deg)}}
+@media(max-width:800px){.hero-butterfly{width:min(88%,390px)}.butterfly-wordmark{font-size:27px;letter-spacing:10px}}
+
 .hero-art{
   min-height:420px;
   position:relative;
@@ -1011,10 +1019,33 @@ footer{
       <button class="btn btn-primary" onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">تصفّحي المجموعة</button>
     </div>
     <div class="hero-art" aria-hidden="true">
-      <div class="fabric one"></div>
-      <div class="fabric two"></div>
-      <div class="fabric three"></div>
-      <div class="floating-card"><b>مجموعة أزل</b><small>تفاصيل صغيرة تصنع أسلوبك الخاص.</small></div>
+      <div class="hero-butterfly-wrap">
+        <svg class="hero-butterfly" viewBox="0 0 520 430" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="azalWingBlue" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#9fc5e4"/>
+              <stop offset=".48" stop-color="#477eae"/>
+              <stop offset="1" stop-color="#173a63"/>
+            </linearGradient>
+            <linearGradient id="azalWingLight" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#dcecf8"/>
+              <stop offset="1" stop-color="#6f9fc5"/>
+            </linearGradient>
+          </defs>
+          <g stroke="#dcecf8" stroke-width="3" stroke-linejoin="round">
+            <path fill="url(#azalWingBlue)" d="M252 194C207 104 99 18 48 69C-2 119 53 248 224 257C151 277 125 351 172 379C216 405 253 322 260 239Z"/>
+            <path fill="url(#azalWingLight)" d="M268 194C313 104 421 18 472 69C522 119 467 248 296 257C369 277 395 351 348 379C304 405 267 322 260 239Z"/>
+            <path fill="#477eae" d="M252 190C214 145 160 112 113 102C143 157 187 203 250 220Z" opacity=".62"/>
+            <path fill="#477eae" d="M268 190C306 145 360 112 407 102C377 157 333 203 270 220Z" opacity=".62"/>
+            <path fill="#173a63" d="M250 225C213 264 190 317 183 350C229 335 252 291 260 245Z" opacity=".58"/>
+            <path fill="#173a63" d="M270 225C307 264 330 317 337 350C291 335 268 291 260 245Z" opacity=".58"/>
+          </g>
+          <path d="M260 153C249 205 250 267 260 319" fill="none" stroke="#173a63" stroke-width="9" stroke-linecap="round"/>
+          <path d="M255 158C231 112 205 91 180 79M265 158C289 112 315 91 340 79" fill="none" stroke="#173a63" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="180" cy="79" r="5" fill="#173a63"/><circle cx="340" cy="79" r="5" fill="#173a63"/>
+        </svg>
+        <div class="butterfly-wordmark">AZAL</div>
+      </div>
     </div>
   </div>
 </section>

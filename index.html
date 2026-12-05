@@ -1021,6 +1021,7 @@ footer{
       <button onclick="goCategory('إكسسوارات نسائية')">الإكسسوارات</button>
       <button onclick="goCategory('شنط وجزادين')">الشنط</button>
       <button onclick="goCategory('عطور')">العطور</button>
+      <button id="azalWheelNav" hidden onclick="document.getElementById('azalWheelSection').scrollIntoView({behavior:'smooth'})">عجلة الحظ 🦋</button>
     </div>
   </nav>
 
@@ -6043,6 +6044,8 @@ header{background:rgba(246,250,254,.97);border-bottom-color:#cbdbe8}
     const expiry=document.getElementById("azalWheelExpiry");
     const isRetry=result.prize_type==="try_again";
     title.textContent=isRetry?"حظ أوفر!":"مبروك! 🎉";
+    const shopButton=document.querySelector(".azal-wheel-shop-btn");
+    if(shopButton)shopButton.textContent=wheelSettings.shop_button_text||"تسوّقي الآن";
     text.textContent=isRetry?(wheelSettings.lose_message||"حظ أوفر بالمرة القادمة!"):(wheelSettings.win_message||"مبروك! لقد ربحتِ {prize} من أزل 💙").replace("{prize}",result.prize_label);
     if(result.coupon_code){
       window.azalWheelCoupon={
@@ -6075,11 +6078,20 @@ header{background:rgba(246,250,254,.97);border-bottom-color:#cbdbe8}
       wheelPrizes=(data.prizes||[]).sort((a,b)=>Number(a.sort_order)-Number(b.sort_order));
       if(!wheelSettings.enabled||wheelPrizes.length<2){section.hidden=true;return;}
       section.hidden=false;
+      const navLink=document.getElementById("azalWheelNav");
+      if(navLink)navLink.hidden=false;
+      attemptsLeft=Math.max(0,Number(wheelSettings.max_spins_per_session||1)-Number(data.attempts_used||0));
       document.getElementById("azalWheelTitle").textContent=wheelSettings.section_title||"عجلة الحظ";
       document.getElementById("azalWheelDescription").textContent=wheelSettings.section_description||"لفّي العجلة واكتشفي مفاجأتك من أزل";
       button.textContent=wheelSettings.spin_button_text||"أدر العجلة";
-      section.style.background="radial-gradient(circle at 50% 35%,rgba(255,255,255,.95),transparent 35%),linear-gradient(135deg,"+(wheelSettings.background_start||"#eaf3fb")+","+(wheelSettings.background_end||"#c8def1")+")";
+      section.style.background=wheelSettings.background_image_url
+        ?"linear-gradient(rgba(234,244,252,.78),rgba(215,233,248,.86)),url('"+wheelSettings.background_image_url+"') center/cover no-repeat"
+        :"radial-gradient(circle at 50% 35%,rgba(255,255,255,.95),transparent 35%),linear-gradient(135deg,"+(wheelSettings.background_start||"#eaf3fb")+","+(wheelSettings.background_end||"#c8def1")+")";
       drawWheel();
+      if(attemptsLeft<=0){button.disabled=true;button.textContent="انتهت المحاولات";}
+      if(window.azalWheelCoupon && new Date(window.azalWheelCoupon.expires_at).getTime()<=Date.now()){
+        window.azalWheelCoupon=null;localStorage.removeItem("azal_wheel_coupon");
+      }
       if(window.azalWheelCoupon){
         setWheelStatus("جائزتك محفوظة: "+window.azalWheelCoupon.prize_label+" — ستُطبّق عند إتمام الطلب.");
         button.disabled=true;button.textContent="تم الحصول على جائزتك";

@@ -1162,7 +1162,7 @@ footer{
       <canvas id="azalWheelCanvas" width="720" height="720" aria-label="عجلة الجوائز"></canvas>
       <div class="azal-wheel-hub"><span>🦋</span></div>
     </div>
-    <button class="azal-wheel-spin" id="azalWheelSpin" type="button">أدر العجلة</button>
+    <button class="azal-wheel-spin" id="azalWheelSpin" type="button" disabled>أدر العجلة</button>
     <div class="azal-wheel-status" id="azalWheelStatus" aria-live="polite">جاري تجهيز عجلة الحظ... 🦋</div>
     <div class="azal-wheel-footnote">كل لفة تحمل مفاجأة من أزل ✨</div>
   </div>
@@ -6134,6 +6134,15 @@ header{background:rgba(246,250,254,.97);border-bottom-color:#cbdbe8}
     });
     ctx.beginPath();ctx.arc(c,c,r,0,Math.PI*2);ctx.lineWidth=12;ctx.strokeStyle="#d8e8f5";ctx.stroke();
   }
+
+  // ارسم شكلًا احتياطيًا فور فتح الصفحة حتى لا تبقى العجلة فارغة أثناء تحميل الإعدادات.
+  wheelPrizes=[
+    {label:"خصم 20%",color:"#173a63"},{label:"خصم 15%",color:"#8fb9dc"},
+    {label:"خصم 10%",color:"#376b9d"},{label:"خصم 5 شيكل",color:"#c6a76d"},
+    {label:"شحن مجاني",color:"#b8d4eb"},{label:"هدية مع الطلب",color:"#527da5"},
+    {label:"حاولي مرة أخرى",color:"#dceaf5"}
+  ];
+  drawWheel();
 
   function setWheelStatus(text){const el=document.getElementById("azalWheelStatus");if(el)el.textContent=text||"";}
   function showResult(result){

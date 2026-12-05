@@ -978,7 +978,31 @@ footer{
   .azal-menu-toggle.azal-menu-active span:nth-child(3){transform:translateY(-7.5px) rotate(-45deg)}
 }
 
-</style></head>
+</style>
+<style id="azal-home-sections-and-category-rotation">
+/* AZAL home showcases */
+.azal-showcase{max-width:1280px;margin:0 auto;padding:58px 25px 24px}
+.azal-showcase[hidden]{display:none!important}
+.azal-showcase-head{text-align:center;margin-bottom:28px}
+.azal-showcase-kicker{display:block;color:#6c91b2;font-size:10px;letter-spacing:3px;font-weight:800}
+.azal-showcase-head h2{margin:7px 0;color:#153a63;font-size:29px;font-weight:700}
+.azal-showcase-head p{margin:0;color:#788b9d;font-size:13px}
+.azal-showcase-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.azal-showcase .product{border:1px solid #e2ebf3;border-radius:3px;overflow:hidden;background:#fff}
+.azal-showcase .product-image{aspect-ratio:4/4.7}
+.azal-showcase .product-body{padding:13px}
+.azal-showcase .product h3{min-height:27px}
+.category-card{isolation:isolate;position:relative;overflow:hidden}
+.category-card img{z-index:0!important;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .45s,transform .55s}
+.category-card:before{content:"";position:absolute;inset:0;z-index:1!important;background:linear-gradient(180deg,rgba(8,22,36,.20) 0%,rgba(8,22,36,.30) 45%,rgba(8,22,36,.76) 100%)!important;pointer-events:none}
+.category-card h3,.category-card span,.category-card .category-arrow{z-index:2;position:relative}
+.category-card h3{align-self:stretch;text-align:center;margin:0 0 5px!important;color:#fff!important;text-shadow:0 2px 9px rgba(0,0,0,.5)!important}
+.category-card>span:not(.category-arrow){align-self:stretch;text-align:center}
+.category-card .category-arrow{position:absolute!important}
+@media(max-width:950px){.azal-showcase-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.azal-showcase{padding:42px 12px 12px}.azal-showcase-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.azal-showcase-head h2{font-size:24px}.azal-showcase .product-body{padding:10px}}
+</style>
+</head>
 
 <body>
 
@@ -1104,6 +1128,16 @@ footer{
   </div>
 
   <div class="categories" id="categories"></div>
+</section>
+
+<section class="azal-showcase" id="azalNewArrivalsSection" hidden>
+  <div class="azal-showcase-head"><span class="azal-showcase-kicker">JUST ARRIVED · AZAL</span><h2>وصل حديثًا إلى أزل 🦋</h2><p>قطع جديدة اختيرت لكِ بكل حب</p></div>
+  <div class="azal-showcase-grid" id="azalNewArrivalsGrid"></div>
+</section>
+
+<section class="azal-showcase" id="azalFeaturedSection" hidden>
+  <div class="azal-showcase-head"><span class="azal-showcase-kicker">AZAL SELECTION</span><h2>مختارات من أزل 🦋</h2><p>منتجات اخترناها لكِ بعناية</p></div>
+  <div class="azal-showcase-grid" id="azalFeaturedGrid"></div>
 </section>
 
 <section class="azal-wheel-section" id="azalWheelSection" hidden>
@@ -1303,6 +1337,7 @@ async function loadProducts(){
 
     products = Array.isArray(data) ? data : [];
     renderCategories();
+    renderHomeShowcases();
     renderProducts();
 
     if (!products.length) {
@@ -1317,40 +1352,80 @@ async function loadProducts(){
 
 function renderCategories(){
   const box = document.getElementById("categories");
+  const pools = {};
+  categoryList.forEach(cat=>{
+    if(cat==="الكل") return;
+    pools[cat]=products.filter(p=>p.category===cat && p.image_url).map(p=>p.image_url);
+  });
+  window.azalCategoryImagePools=pools;
 
   box.innerHTML = categoryList.map((cat, index) => {
     if (cat === "الكل") return "";
-
-    const preferredCategoryProducts = {
-      "شالات": "شال مودال الغزال",
-      "مكملات حجاب": "بلوزة بدي نص كم",
-      "إكسسوارات نسائية": "اسوارة فان كليف ستانلس27",
-      "شنط وجزادين": "شنطة 513",
-      "عطور": "عطر حياتي",
-      "ميكب أب وسكين كير": "بكيج ميكب يارا",
-      "قسم الأطفال": "حلق اطفال كبس"
-    };
-    const preferredName = preferredCategoryProducts[cat];
-    const categoryProduct = (preferredName
-      ? products.find(p => p.category === cat && p.name === preferredName && p.image_url)
-      : null) || products.find(p => p.category === cat && p.image_url);
-    const image = categoryProduct?.image_url || "";
-
+    const images=pools[cat]||[];
+    const image=images[0]||"";
     return `
       <button class="category-card ${cat === currentCategory ? "active" : ""}"
         onclick="selectCategory(${index})"
         aria-label="تسوّقي قسم ${escapeHTML(cat)}">
-
-        ${image ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(cat)}" loading="lazy">` : ""}
-
+        ${image ? `<img data-category-image="${index}" src="${escapeHTML(image)}" alt="${escapeHTML(cat)}" loading="lazy">` : ""}
         <span class="category-arrow" aria-hidden="true">←</span>
         <h3>${escapeHTML(cat)}</h3>
         <span>تسوّقي القسم</span>
       </button>
     `;
   }).join("");
+
+  if(!window.azalCategoryRotationStarted){
+    window.azalCategoryRotationStarted=true;
+    window.azalCategoryRotationTimer=setInterval(()=>{
+      document.querySelectorAll(".category-card img[data-category-image]").forEach(img=>{
+        const cat=categoryList[Number(img.dataset.categoryImage)];
+        const pool=window.azalCategoryImagePools?.[cat]||[];
+        if(pool.length<2) return;
+        let next=Number(img.dataset.imageIndex||0);
+        next=(next+1)%pool.length;
+        img.dataset.imageIndex=String(next);
+        img.style.opacity="0";
+        setTimeout(()=>{
+          img.src=pool[next];
+          img.style.opacity="1";
+        },220);
+      });
+    },10000);
+  }
 }
 
+function renderHomeShowcases(){
+  const newItems=products.filter(p=>p.is_new_arrival===true && p.image_url);
+  const featuredItems=products.filter(p=>p.is_featured===true && p.image_url);
+  renderShowcase("azalNewArrivalsSection","azalNewArrivalsGrid",newItems);
+  renderShowcase("azalFeaturedSection","azalFeaturedGrid",featuredItems);
+}
+
+function renderShowcase(sectionId,gridId,items){
+  const section=document.getElementById(sectionId);
+  const grid=document.getElementById(gridId);
+  if(!section||!grid)return;
+  section.hidden=!items.length;
+  if(!items.length){grid.innerHTML="";return;}
+  grid.innerHTML=items.map(p=>{
+    const stock=Number(p.stock||0);
+    return `
+      <article class="product">
+        <div class="product-image">
+          <img src="${escapeHTML(p.image_url||"")}" alt="${escapeHTML(p.name||"منتج")}" loading="lazy">
+          <span class="product-badge">${stock>0?"متوفر":"نفد المخزون"}</span>
+        </div>
+        <div class="product-body">
+          <div class="product-cat">${escapeHTML(p.category||"AZAL")}</div>
+          <h3>${escapeHTML(p.name||"منتج")}</h3>
+          <div class="price">${Number(p.price||0).toFixed(0)} ₪</div>
+          <button class="add" ${stock<=0?"disabled":""} onclick="addToCart(${Number(p.id)})">${stock>0?"أضيفي للسلة":"غير متوفر"}</button>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
 
 function selectCategory(index){
   showFavoritesOnly=false;

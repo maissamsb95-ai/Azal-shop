@@ -6201,6 +6201,7 @@ header{background:rgba(246,250,254,.97);border-bottom-color:#cbdbe8}
       const session=await ensureWheelSession();
       attemptsLeft=Math.max(0,Number(wheelSettings.max_spins_per_session||1)+(wheelSettings.allow_retry?1:0)-Number(session.attemptsUsed||0));
       if(attemptsLeft<=0){button.disabled=true;button.textContent="انتهت المحاولات";}
+      else button.disabled=false;
       if(window.azalWheelCoupon){
         setWheelStatus("جائزتك محفوظة: "+window.azalWheelCoupon.prize_label+" — ستُطبّق عند إتمام الطلب.");
         button.disabled=true;button.textContent="تم الحصول على جائزتك";
@@ -6252,6 +6253,18 @@ header{background:rgba(246,250,254,.97);border-bottom-color:#cbdbe8}
     }finally{spinning=false;}
   }
   document.getElementById("azalWheelSpin")?.addEventListener("click",spin);
+  // Draw a branded preview immediately; live prizes replace it after config loads.
+  wheelPrizes=[
+    {label:"خصم 20%",color:"#173a63",probability:3},
+    {label:"خصم 15%",color:"#8fb9dc",probability:7},
+    {label:"خصم 10%",color:"#376b9d",probability:15},
+    {label:"خصم 5 شيكل",color:"#c6a76d",probability:10},
+    {label:"شحن مجاني",color:"#b8d4eb",probability:5},
+    {label:"هدية مع الطلب",color:"#527da5",probability:5},
+    {label:"حاولي مرة أخرى",color:"#dceaf5",probability:55}
+  ];
+  drawWheel();
+  document.getElementById("azalWheelSpin").disabled=true;
   // Ensure the secure server-side checkout remains the active handler.
   window.checkout=async function(){
     const customer_name=document.getElementById("customerName").value.trim();

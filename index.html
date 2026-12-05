@@ -5960,12 +5960,18 @@ header{background:rgba(246,250,254,.97);border-bottom-color:#cbdbe8}
 <script id="azal-wheel-client">
 (function(){
   const STORAGE_KEY="azal_wheel_session";
-  function sessionId(){
-    let id=localStorage.getItem(STORAGE_KEY);
-    if(!id){id=crypto.randomUUID();localStorage.setItem(STORAGE_KEY,id);}
-    return id;
+  let wheelSession=null;
+  async function ensureWheelSession(){
+    if(wheelSession)return wheelSession;
+    let saved=null;
+    try{saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");}catch(e){}
+    const {data,error}=await sb.functions.invoke("azal-wheel",{body:{action:"init",sessionToken:saved?.sessionToken||null}});
+    if(error)throw error;
+    wheelSession={sessionId:data.sessionId,sessionToken:data.sessionToken,attemptsUsed:Number(data.attemptsUsed||0)};
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(wheelSession));
+    return wheelSession;
   }
-  window.azalWheelSessionId=sessionId;
+  window.azalWheelSession=()=>wheelSession;
   try{window.azalWheelCoupon=JSON.parse(localStorage.getItem("azal_wheel_coupon")||"null");}
   catch(e){window.azalWheelCoupon=null;}
   let wheelPrizes=[],wheelSettings={},rotation=0,spinning=false,attemptsLeft=null;
@@ -6046,12 +6052,15 @@ header{background:rgba(246,250,254,.97);border-bottom-color:#cbdbe8}
     title.textContent=isRetry?"حظ أوفر!":"مبروك! 🎉";
     const shopButton=document.querySelector(".azal-wheel-shop-btn");
     if(shopButton)shopButton.textContent=wheelSettings.shop_button_text||"تسوّقي الآن";
-    text.textContent=isRetry?(wheelSettings.lose_message||"حظ أوفر بالمرة القادمة!"):(wheelSettings.win_message||"مبروك! لقد ربحتِ {prize} من أزل 💙").replace("{prize}",result.prize_label);
+    const prizeLabel=result.label||result.prize_label||"جائزة من أزل";
+    text.textContent=isRetry?(wheelSettings.lose_message||"حظ أوفر بالمرة القادمة!"):(wheelSettings.win_message||"مبروك! لقد ربحتِ {prize} من أزل 💙").replace("{prize}",prizeLabel);
     if(result.coupon_code){
+      const selectedPrize=wheelPrizes.find(p=>String(p.id)===String(result.prize_id))||{};
       window.azalWheelCoupon={
-        coupon_code:result.coupon_code,prize_type:result.prize_type,value:Number(result.value||0),
-        prize_label:result.prize_label,min_order:Number(result.min_order||0),
-        eligible_product_ids:result.eligible_product_ids||null,expires_at:result.expires_at
+        spin_id:result.spin_id,coupon_code:result.coupon_code,prize_type:result.prize_type,value:Number(result.value||0),
+        prize_label:prizeLabel,min_order:Number(selectedPrize.min_order||0),
+        eligible_product_ids:selectedPrize.eligible_product_ids||null,expires_at:result.expires_at,
+        max_uses:Number(selectedPrize.max_uses||1),used_count:0
       };
       localStorage.setItem("azal_wheel_coupon",JSON.stringify(window.azalWheelCoupon));
       code.hidden=false;code.textContent="قسيمتك: "+result.coupon_code;
@@ -6072,15 +6081,16 @@ header{background:rgba(246,250,254,.97);border-bottom-color:#cbdbe8}
     const button=document.getElementById("azalWheelSpin");
     if(!section||!button)return;
     try{
-      const {data,error}=await sb.functions.invoke("azal-wheel",{body:{action:"public_config",session_id:sessionId()}});
+      const {data,error}=await sb.functions.invoke("azal-wheel",{body:{action:"config"}});
       if(error)throw error;
       wheelSettings=data.settings||{};
-      wheelPrizes=(data.prizes||[]).sort((a,b)=>Number(a.sort_order)-Number(b.sort_order));
+      wheelPrizes=(data.prizes||[]).filter(p=>p.active&&Number(p.probability)>0).sort((a,b)=>Number(a.sort_order)-Number(b.sort_order));
       if(!wheelSettings.enabled||wheelPrizes.length<2){section.hidden=true;return;}
       section.hidden=false;
       const navLink=document.getElementById("azalWheelNav");
       if(navLink)navLink.hidden=false;
-      attemptsLeft=Math.max(0,Number(wheelSettings.max_spins_per_session||1)-Number(data.attempts_used||0));
+      const session=await ensureWheelSession();
+      attemptsLeft=Math.max(0,Number(wheelSettings.max_spins_per_session||1)-Number(session.attemptsUsed||0));
       document.getElementById("azalWheelTitle").textContent=wheelSettings.section_title||"عجلة الحظ";
       document.getElementById("azalWheelDescription").textContent=wheelSettings.section_description||"لفّي العجلة واكتشفي مفاجأتك من أزل";
       button.textContent=wheelSettings.spin_button_text||"أدر العجلة";
@@ -6105,9 +6115,11 @@ header{background:rgba(246,250,254,.97);border-bottom-color:#cbdbe8}
     const button=document.getElementById("azalWheelSpin");
     button.disabled=true;setWheelStatus("العجلة تدور... بالتوفيق 💙");
     try{
-      const {data,error}=await sb.functions.invoke("azal-wheel",{body:{action:"spin",session_id:sessionId()}});
+      const session=await ensureWheelSession();
+      const {data,error}=await sb.functions.invoke("azal-wheel",{body:{action:"spin",sessionId:session.sessionId,sessionToken:session.sessionToken}});
       if(error)throw error;
-      const index=Number(data.segment_index);
+      const result=data.result||data;
+      const index=Math.max(0,wheelPrizes.findIndex(p=>String(p.id)===String(result.prize_id)));
       const segment=360/wheelPrizes.length;
       const target=(360-(index+.5)*segment+360)%360;
       const current=((rotation%360)+360)%360;
@@ -6115,9 +6127,11 @@ header{background:rgba(246,250,254,.97);border-bottom-color:#cbdbe8}
       const canvas=document.getElementById("azalWheelCanvas");
       canvas.style.transform="rotate("+rotation+"deg)";
       await new Promise(resolve=>setTimeout(resolve,6200));
-      attemptsLeft=Number(data.attempts_left||0);
-      showResult(data);
-      if(data.prize_type==="try_again"&&attemptsLeft>0){
+      attemptsLeft=Number(result.attempts_left||0);
+      if(wheelSession)wheelSession.attemptsUsed=Number(result.attempts_used||wheelSession.attemptsUsed);
+      localStorage.setItem(STORAGE_KEY,JSON.stringify(wheelSession));
+      showResult(result);
+      if(result.prize_type==="try_again"&&attemptsLeft>0){
         button.disabled=false;button.textContent=wheelSettings.spin_button_text||"أدر العجلة";
         setWheelStatus("باقي لكِ "+attemptsLeft+" محاولة.");
       }else{

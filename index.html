@@ -1105,6 +1105,36 @@ footer{
   <div class="categories" id="categories"></div>
 </section>
 
+<section class="azal-wheel-section" id="azalWheelSection" hidden>
+  <div class="azal-wheel-glow"></div>
+  <div class="azal-wheel-content">
+    <div class="azal-wheel-kicker">✦ AZAL SURPRISE ✦</div>
+    <h2 id="azalWheelTitle">عجلة الحظ</h2>
+    <p id="azalWheelDescription">لفّي العجلة واكتشفي مفاجأتك من أزل</p>
+    <div class="azal-wheel-stage">
+      <div class="azal-wheel-pointer"></div>
+      <canvas id="azalWheelCanvas" width="720" height="720" aria-label="عجلة الجوائز"></canvas>
+      <div class="azal-wheel-hub"><span>🦋</span></div>
+    </div>
+    <button class="azal-wheel-spin" id="azalWheelSpin" type="button">أدر العجلة</button>
+    <div class="azal-wheel-status" id="azalWheelStatus" aria-live="polite"></div>
+    <div class="azal-wheel-footnote">كل لفة تحمل مفاجأة من أزل ✨</div>
+  </div>
+</section>
+
+<div class="azal-wheel-modal" id="azalWheelModal" aria-hidden="true">
+  <div class="azal-wheel-modal-card">
+    <button class="azal-wheel-modal-close" type="button" onclick="closeAzalWheelModal()" aria-label="إغلاق">×</button>
+    <div class="azal-wheel-confetti">✦ ✧ 🦋 ✧ ✦</div>
+    <div class="azal-wheel-modal-kicker">AZAL SURPRISE</div>
+    <h3 id="azalWheelResultTitle">مبروك!</h3>
+    <p id="azalWheelResultText"></p>
+    <div id="azalWheelCouponCode" class="azal-wheel-coupon-code" hidden></div>
+    <small id="azalWheelExpiry"></small>
+    <button class="azal-wheel-shop-btn" type="button" onclick="closeAzalWheelModal();document.getElementById('shop').scrollIntoView({behavior:'smooth'});">تسوّقي الآن</button>
+  </div>
+</div>
+
 <section class="section" id="productsSection">
 
   <div class="products-top">
@@ -1169,8 +1199,12 @@ footer{
 
     <div id="cartItems"></div>
 
+    <div id="wheelCartSummary" class="wheel-cart-summary" hidden>
+      <div><span>المجموع قبل الخصم</span><b id="wheelSubtotal">0 ₪</b></div>
+      <div><span id="wheelCartPrizeLabel">جائزة عجلة الحظ</span><b id="wheelDiscountAmount">0 ₪</b></div>
+    </div>
     <div class="total">
-      <span>الإجمالي</span>
+      <span>الإجمالي بعد الخصم</span>
       <span><span id="total">0</span> ₪</span>
     </div>
 
@@ -1600,63 +1634,51 @@ function closeCart(){
 }
 
 async function checkout(){
-  const customer_name = document.getElementById("customerName").value.trim();
-  const phone = document.getElementById("customerPhone").value.trim();
-  const address = document.getElementById("customerAddress").value.trim();
-  const notes = document.getElementById("customerNotes").value.trim();
-  const message = document.getElementById("message");
-  const button = document.getElementById("checkoutBtn");
-
-  message.textContent = "";
-
-  if (!cart.length) {
-    message.textContent = "السلة فارغة.";
-    return;
-  }
-
-  if (!customer_name || !phone || !address) {
-    message.textContent = "عبّي الاسم ورقم الهاتف والعنوان.";
-    return;
-  }
-
-  button.disabled = true;
-  button.textContent = "جاري إرسال الطلب...";
-
-  try {
-    const response = await fetch(
-      "https://azal-api.maissamsb95.workers.dev/orders",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          customer_name,
-          phone,
-          address,
-          notes,
-          items: cart,
-          total: cart.reduce(
-            (sum, item) => sum + Number(item.price) * item.qty, 0
-          )
-        })
-      }
-    );
-
-    const result = await response.json();
-    if (!response.ok) throw new Error("فشل إرسال الطلب");
-
-    message.textContent = "تم استلام طلبك بنجاح من متجر أزل 💙";
-    cart = [];
+  const customer_name=document.getElementById("customerName").value.trim();
+  const phone=document.getElementById("customerPhone").value.trim();
+  const address=document.getElementById("customerAddress").value.trim();
+  const notes=document.getElementById("customerNotes").value.trim();
+  const message=document.getElementById("message");
+  const button=document.getElementById("checkoutBtn");
+  message.textContent="";
+  if(!cart.length){message.textContent="السلة فارغة.";return;}
+  if(!customer_name||!phone||!address){message.textContent="عبّي الاسم ورقم الهاتف والعنوان.";return;}
+  button.disabled=true;
+  button.textContent="جاري التحقق وإرسال الطلب...";
+  try{
+    const {data,error}=await sb.functions.invoke("azal-wheel",{body:{
+      action:"checkout",
+      session_id:window.azalWheelSessionId(),
+      customer_name,phone,address,notes,
+      items:cart.map(item=>({id:Number(item.id),qty:Number(item.qty)})),
+      coupon_code:window.azalWheelCoupon?.coupon_code||null
+    }});
+    if(error) throw error;
+    if(!data||!data.order_id) throw new Error(data?.message||"تعذر تأكيد الطلب");
+    const discount=Number(data.discount_amount||0);
+    const tracking=data.tracking_token
+      ? '<a href="track.html?token='+encodeURIComponent(data.tracking_token)+'" style="color:#173a63;text-decoration:underline">تتبّعي طلبك من هون</a>'
+      : "";
+    message.classList.add("success-message");
+    message.innerHTML="تم استلام طلبك بنجاح من متجر أزل 💙<br>رقم طلبك: "+Number(data.order_id)+
+      (discount>0?"<br>تم تطبيق خصم عجلة الحظ: "+discount.toFixed(2)+" ₪":"")+
+      (tracking?"<br>"+tracking:"");
+    cart=[];
+    window.azalWheelCoupon=null;
+    localStorage.removeItem("azal_wheel_coupon");
     saveCart();
-
-    ["customerName", "customerPhone", "customerAddress", "customerNotes"]
-      .forEach(id => document.getElementById(id).value = "");
-
-  } catch (error) {
+    ["customerName","customerPhone","customerAddress","customerNotes"].forEach(id=>document.getElementById(id).value="");
+  }catch(error){
     console.error(error);
-    message.textContent = "تعذر إرسال الطلب حاليًا، حاولي مرة ثانية.";
-  } finally {
-    button.disabled = false;
-    button.textContent = "تأكيد الطلب";
+    const messageText=String(error?.context?.body?.message||error?.message||"");
+    if(messageText.includes("COUPON_EXPIRED")) message.textContent="انتهت صلاحية جائزة العجلة.";
+    else if(messageText.includes("COUPON_ALREADY_USED")) message.textContent="تم استخدام هذه الجائزة مسبقًا.";
+    else if(messageText.includes("COUPON_MINIMUM_NOT_MET")) message.textContent="قيمة الطلب أقل من الحد الأدنى لاستخدام الجائزة.";
+    else if(messageText.includes("INSUFFICIENT_STOCK")) message.textContent="إحدى القطع لم تعد متوفرة بالكمية المطلوبة.";
+    else message.textContent="تعذر إرسال الطلب حاليًا. تأكدي من اتصالك وحاولي مرة ثانية.";
+  }finally{
+    button.disabled=false;
+    button.textContent="تأكيد الطلب";
   }
 }
 
@@ -5892,6 +5914,213 @@ header{background:rgba(246,250,254,.97);border-bottom-color:#cbdbe8}
   document.addEventListener("click",function(event){
     if(!event.target.closest("#azalMainNav"))closeMenu();
   });
+})();
+</script>
+
+<style id="azal-wheel-styles">
+.azal-wheel-section{position:relative;isolation:isolate;overflow:hidden;padding:74px 18px 82px;background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.95),transparent 35%),linear-gradient(135deg,#eaf4fc,#d7e9f8 52%,#f7fbff);text-align:center}
+.azal-wheel-section[hidden]{display:none!important}
+.azal-wheel-section:before,.azal-wheel-section:after{content:"✦";position:absolute;color:#c6a76d;font-size:34px;opacity:.65;z-index:-1}
+.azal-wheel-section:before{top:12%;left:10%}.azal-wheel-section:after{right:9%;bottom:14%}
+.azal-wheel-glow{position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at center,rgba(69,126,174,.15),transparent 65%);pointer-events:none}
+.azal-wheel-content{max-width:850px;margin:auto}
+.azal-wheel-kicker{color:#a98a50;letter-spacing:5px;font-size:11px;font-weight:800}
+.azal-wheel-content h2{margin:8px 0;color:#173a63;font-size:clamp(32px,5vw,48px);font-weight:800}
+.azal-wheel-content>p{margin:0 0 25px;color:#5f7890;font-size:15px}
+.azal-wheel-stage{position:relative;width:min(78vw,440px);aspect-ratio:1;margin:0 auto 25px;display:grid;place-items:center}
+#azalWheelCanvas{display:block;width:100%;height:100%;border-radius:50%;filter:drop-shadow(0 18px 22px rgba(21,58,99,.22));transition:transform 6s cubic-bezier(.12,.72,.08,1);will-change:transform}
+.azal-wheel-pointer{position:absolute;z-index:4;top:-8px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:19px solid transparent;border-right:19px solid transparent;border-top:0;border-bottom:40px solid #173a63;filter:drop-shadow(0 3px 4px rgba(21,58,99,.25))}
+.azal-wheel-hub{position:absolute;z-index:3;width:18%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#fff,#d4e5f3);border:5px solid #fff;box-shadow:0 4px 18px rgba(21,58,99,.25),inset 0 0 0 2px #9bbbd5}
+.azal-wheel-hub span{font-size:clamp(22px,4vw,36px)}
+.azal-wheel-spin,.azal-wheel-shop-btn{border:0;border-radius:50px;padding:15px 48px;background:linear-gradient(110deg,#173a63,#376b9d);color:#fff;font-weight:800;font-size:19px;box-shadow:0 12px 26px rgba(21,58,99,.22);transition:transform .2s,box-shadow .2s}
+.azal-wheel-spin:hover,.azal-wheel-shop-btn:hover{transform:translateY(-3px);box-shadow:0 16px 30px rgba(21,58,99,.28)}
+.azal-wheel-spin:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.azal-wheel-status{min-height:25px;margin-top:13px;color:#375b7b;font-size:13px}
+.azal-wheel-footnote{margin-top:12px;color:#8c9eae;font-size:12px}
+.wheel-cart-summary{margin:12px 0;padding:13px 15px;border:1px solid #d7e7f4;border-radius:12px;background:#f4f9fd;color:#173a63;font-size:13px}
+.wheel-cart-summary[hidden]{display:none!important}
+.wheel-cart-summary>div{display:flex;justify-content:space-between;gap:10px;padding:4px 0}
+.wheel-cart-summary b{font-weight:800}
+.azal-wheel-modal{position:fixed;inset:0;z-index:500;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(8,28,48,.58);backdrop-filter:blur(8px)}
+.azal-wheel-modal.open{display:flex}
+.azal-wheel-modal-card{position:relative;width:min(440px,100%);padding:35px 25px 28px;text-align:center;border:1px solid #fff;border-radius:25px;background:linear-gradient(145deg,#fff,#eaf4fc);box-shadow:0 25px 70px rgba(5,30,55,.3);animation:azalWheelPop .35s ease}
+@keyframes azalWheelPop{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+.azal-wheel-modal-close{position:absolute;top:10px;left:14px;border:0;background:none;color:#173a63;font-size:28px}
+.azal-wheel-confetti{color:#b99a5f;letter-spacing:7px;font-size:23px}
+.azal-wheel-modal-kicker{margin-top:8px;color:#a98a50;letter-spacing:4px;font-size:10px;font-weight:800}
+.azal-wheel-modal-card h3{margin:10px 0;color:#173a63;font-size:29px}
+.azal-wheel-modal-card p{color:#526f88;line-height:1.9}
+.azal-wheel-coupon-code{margin:14px auto;padding:11px;border:1px dashed #8baeca;border-radius:10px;background:#f7fbff;color:#173a63;font-weight:900;letter-spacing:2px}
+.azal-wheel-modal-card small{display:block;color:#8094a7;margin:10px 0}
+.azal-wheel-shop-btn{margin-top:12px;padding:12px 38px;font-size:16px}
+@media(max-width:600px){.azal-wheel-section{padding:55px 12px 62px}.azal-wheel-stage{width:min(86vw,360px)}.azal-wheel-content>p{font-size:13px}.azal-wheel-spin{padding:13px 38px;font-size:17px}}
+</style>
+
+<script id="azal-wheel-client">
+(function(){
+  const STORAGE_KEY="azal_wheel_session";
+  function sessionId(){
+    let id=localStorage.getItem(STORAGE_KEY);
+    if(!id){id=crypto.randomUUID();localStorage.setItem(STORAGE_KEY,id);}
+    return id;
+  }
+  window.azalWheelSessionId=sessionId;
+  try{window.azalWheelCoupon=JSON.parse(localStorage.getItem("azal_wheel_coupon")||"null");}
+  catch(e){window.azalWheelCoupon=null;}
+  let wheelPrizes=[],wheelSettings={},rotation=0,spinning=false,attemptsLeft=null;
+
+  function money(n){return Number(n||0).toFixed(2)+" ₪";}
+  function estimateDiscount(){
+    const coupon=window.azalWheelCoupon;
+    if(!coupon)return 0;
+    const subtotal=cart.reduce((s,item)=>s+Number(item.price||0)*Number(item.qty||0),0);
+    if(subtotal<Number(coupon.min_order||0))return 0;
+    const ids=Array.isArray(coupon.eligible_product_ids)?coupon.eligible_product_ids.map(Number):null;
+    const eligible=cart.filter(item=>!ids||ids.includes(Number(item.id))).reduce((s,item)=>s+Number(item.price||0)*Number(item.qty||0),0);
+    if(coupon.prize_type==="percent")return Math.round(eligible*Number(coupon.value||0))/100;
+    if(coupon.prize_type==="fixed")return Math.min(eligible,Number(coupon.value||0));
+    return 0;
+  }
+  window.azalWheelEstimateDiscount=estimateDiscount;
+
+  const originalRenderCart=window.renderCart;
+  if(typeof originalRenderCart==="function"){
+    window.renderCart=function(){
+      originalRenderCart.apply(this,arguments);
+      const summary=document.getElementById("wheelCartSummary");
+      const subtotalEl=document.getElementById("wheelSubtotal");
+      const discountEl=document.getElementById("wheelDiscountAmount");
+      const labelEl=document.getElementById("wheelCartPrizeLabel");
+      const totalEl=document.getElementById("total");
+      if(!summary||!totalEl)return;
+      const coupon=window.azalWheelCoupon;
+      if(coupon){
+        const subtotal=cart.reduce((s,item)=>s+Number(item.price||0)*Number(item.qty||0),0);
+        const discount=estimateDiscount();
+        summary.hidden=false;
+        subtotalEl.textContent=money(subtotal);
+        discountEl.textContent=discount>0?"− "+money(discount):coupon.prize_label;
+        labelEl.textContent=coupon.prize_label||"جائزة عجلة الحظ";
+        totalEl.textContent=Math.max(0,subtotal-discount).toFixed(2);
+      }else{
+        summary.hidden=true;
+      }
+    };
+    window.renderCart=window.renderCart;
+  }
+
+  function drawWheel(){
+    const canvas=document.getElementById("azalWheelCanvas");
+    if(!canvas||!wheelPrizes.length)return;
+    const ctx=canvas.getContext("2d"),size=canvas.width,c=size/2,r=size/2-12;
+    ctx.clearRect(0,0,size,size);
+    const step=Math.PI*2/wheelPrizes.length;
+    wheelPrizes.forEach((p,i)=>{
+      const start=-Math.PI/2+i*step,end=start+step;
+      ctx.beginPath();ctx.moveTo(c,c);ctx.arc(c,c,r,start,end);ctx.closePath();
+      ctx.fillStyle=p.color||["#173a63","#8fb9dc","#c6a76d","#376b9d"][i%4];ctx.fill();
+      ctx.lineWidth=7;ctx.strokeStyle="rgba(255,255,255,.92)";ctx.stroke();
+      ctx.save();ctx.translate(c,c);ctx.rotate(start+step/2);
+      ctx.textAlign="right";ctx.textBaseline="middle";
+      ctx.fillStyle=(p.color||"").toLowerCase()==="#dceaf5"?"#173a63":"#fff";
+      ctx.shadowColor="rgba(0,0,0,.15)";ctx.shadowBlur=3;
+      const label=String(p.label||"جائزة");
+      const maxChars=wheelPrizes.length>8?13:18;
+      ctx.font="700 "+(wheelPrizes.length>8?22:26)+"px Cairo,Arial";
+      const words=label.length>maxChars?[label.slice(0,maxChars),label.slice(maxChars,maxChars*2)]:[label];
+      words.forEach((line,j)=>ctx.fillText(line,c*.77,(j-(words.length-1)/2)*30, c*.68));
+      ctx.restore();
+    });
+    ctx.beginPath();ctx.arc(c,c,r,0,Math.PI*2);ctx.lineWidth=12;ctx.strokeStyle="#d8e8f5";ctx.stroke();
+  }
+
+  function setWheelStatus(text){const el=document.getElementById("azalWheelStatus");if(el)el.textContent=text||"";}
+  function showResult(result){
+    const modal=document.getElementById("azalWheelModal");
+    const title=document.getElementById("azalWheelResultTitle");
+    const text=document.getElementById("azalWheelResultText");
+    const code=document.getElementById("azalWheelCouponCode");
+    const expiry=document.getElementById("azalWheelExpiry");
+    const isRetry=result.prize_type==="try_again";
+    title.textContent=isRetry?"حظ أوفر!":"مبروك! 🎉";
+    text.textContent=isRetry?(wheelSettings.lose_message||"حظ أوفر بالمرة القادمة!"):(wheelSettings.win_message||"مبروك! لقد ربحتِ {prize} من أزل 💙").replace("{prize}",result.prize_label);
+    if(result.coupon_code){
+      window.azalWheelCoupon={
+        coupon_code:result.coupon_code,prize_type:result.prize_type,value:Number(result.value||0),
+        prize_label:result.prize_label,min_order:Number(result.min_order||0),
+        eligible_product_ids:result.eligible_product_ids||null,expires_at:result.expires_at
+      };
+      localStorage.setItem("azal_wheel_coupon",JSON.stringify(window.azalWheelCoupon));
+      code.hidden=false;code.textContent="قسيمتك: "+result.coupon_code;
+      expiry.textContent="صالحة حتى "+new Date(result.expires_at).toLocaleDateString("ar");
+    }else{
+      code.hidden=true;expiry.textContent="";
+    }
+    modal.classList.add("open");modal.setAttribute("aria-hidden","false");
+    if(typeof renderCart==="function")renderCart();
+  }
+  window.closeAzalWheelModal=function(){
+    const modal=document.getElementById("azalWheelModal");
+    modal.classList.remove("open");modal.setAttribute("aria-hidden","true");
+  };
+
+  async function loadWheel(){
+    const section=document.getElementById("azalWheelSection");
+    const button=document.getElementById("azalWheelSpin");
+    if(!section||!button)return;
+    try{
+      const {data,error}=await sb.functions.invoke("azal-wheel",{body:{action:"public_config",session_id:sessionId()}});
+      if(error)throw error;
+      wheelSettings=data.settings||{};
+      wheelPrizes=(data.prizes||[]).sort((a,b)=>Number(a.sort_order)-Number(b.sort_order));
+      if(!wheelSettings.enabled||wheelPrizes.length<2){section.hidden=true;return;}
+      section.hidden=false;
+      document.getElementById("azalWheelTitle").textContent=wheelSettings.section_title||"عجلة الحظ";
+      document.getElementById("azalWheelDescription").textContent=wheelSettings.section_description||"لفّي العجلة واكتشفي مفاجأتك من أزل";
+      button.textContent=wheelSettings.spin_button_text||"أدر العجلة";
+      section.style.background="radial-gradient(circle at 50% 35%,rgba(255,255,255,.95),transparent 35%),linear-gradient(135deg,"+(wheelSettings.background_start||"#eaf3fb")+","+(wheelSettings.background_end||"#c8def1")+")";
+      drawWheel();
+      if(window.azalWheelCoupon){
+        setWheelStatus("جائزتك محفوظة: "+window.azalWheelCoupon.prize_label+" — ستُطبّق عند إتمام الطلب.");
+        button.disabled=true;button.textContent="تم الحصول على جائزتك";
+      }
+    }catch(error){console.error("AZAL wheel load:",error);section.hidden=true;}
+  }
+
+  async function spin(){
+    if(spinning||!wheelPrizes.length)return;
+    spinning=true;
+    const button=document.getElementById("azalWheelSpin");
+    button.disabled=true;setWheelStatus("العجلة تدور... بالتوفيق 💙");
+    try{
+      const {data,error}=await sb.functions.invoke("azal-wheel",{body:{action:"spin",session_id:sessionId()}});
+      if(error)throw error;
+      const index=Number(data.segment_index);
+      const segment=360/wheelPrizes.length;
+      const target=(360-(index+.5)*segment+360)%360;
+      const current=((rotation%360)+360)%360;
+      rotation+=360*6+((target-current+360)%360);
+      const canvas=document.getElementById("azalWheelCanvas");
+      canvas.style.transform="rotate("+rotation+"deg)";
+      await new Promise(resolve=>setTimeout(resolve,6200));
+      attemptsLeft=Number(data.attempts_left||0);
+      showResult(data);
+      if(data.prize_type==="try_again"&&attemptsLeft>0){
+        button.disabled=false;button.textContent=wheelSettings.spin_button_text||"أدر العجلة";
+        setWheelStatus("باقي لكِ "+attemptsLeft+" محاولة.");
+      }else{
+        button.disabled=true;button.textContent="انتهت المحاولات";
+      }
+    }catch(error){
+      console.error("AZAL wheel spin:",error);
+      const msg=String(error?.context?.body?.error||error?.message||"");
+      setWheelStatus(msg.includes("NO_SPINS_LEFT")?"استخدمتِ جميع محاولاتك لهذه الجلسة.":"تعذر تدوير العجلة الآن، حاولي بعد قليل.");
+      button.disabled=msg.includes("NO_SPINS_LEFT");
+    }finally{spinning=false;}
+  }
+  document.getElementById("azalWheelSpin")?.addEventListener("click",spin);
+  loadWheel();
+  if(typeof renderCart==="function")renderCart();
 })();
 </script>
 

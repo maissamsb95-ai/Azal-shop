@@ -6098,12 +6098,10 @@ header{background:rgba(246,250,254,.97);border-bottom-color:#cbdbe8}
         window.azalWheelCoupon=null;localStorage.removeItem("azal_wheel_coupon");
       }
       wheelPrizes=(data.prizes||[]).filter(p=>p.active&&Number(p.probability)>0).sort((a,b)=>Number(a.sort_order)-Number(b.sort_order));
-      if(!wheelSettings.enabled||wheelPrizes.length<2){section.hidden=true;return;}
+      if(wheelPrizes.length<2){section.hidden=true;return;}
       section.hidden=false;
       const navLink=document.getElementById("azalWheelNav");
       if(navLink)navLink.hidden=false;
-      const session=await ensureWheelSession();
-      attemptsLeft=Math.max(0,Number(wheelSettings.max_spins_per_session||1)+(wheelSettings.allow_retry?1:0)-Number(session.attemptsUsed||0));
       document.getElementById("azalWheelTitle").textContent=wheelSettings.section_title||"عجلة الحظ";
       document.getElementById("azalWheelDescription").textContent=wheelSettings.section_description||"لفّي العجلة واكتشفي مفاجأتك من أزل";
       button.textContent=wheelSettings.spin_button_text||"أدر العجلة";
@@ -6111,6 +6109,13 @@ header{background:rgba(246,250,254,.97);border-bottom-color:#cbdbe8}
         ?"linear-gradient(rgba(234,244,252,.78),rgba(215,233,248,.86)),url('"+wheelSettings.background_image_url+"') center/cover no-repeat"
         :"radial-gradient(circle at 50% 35%,rgba(255,255,255,.95),transparent 35%),linear-gradient(135deg,"+(wheelSettings.background_start||"#eaf3fb")+","+(wheelSettings.background_end||"#c8def1")+")";
       drawWheel();
+      if(!wheelSettings.enabled){
+        button.disabled=true;button.textContent="قريبًا في أزل";
+        setWheelStatus("العجلة قيد التجهيز، ترقّبي إطلاقها قريبًا 🦋");
+        return;
+      }
+      const session=await ensureWheelSession();
+      attemptsLeft=Math.max(0,Number(wheelSettings.max_spins_per_session||1)+(wheelSettings.allow_retry?1:0)-Number(session.attemptsUsed||0));
       if(attemptsLeft<=0){button.disabled=true;button.textContent="انتهت المحاولات";}
       if(window.azalWheelCoupon){
         setWheelStatus("جائزتك محفوظة: "+window.azalWheelCoupon.prize_label+" — ستُطبّق عند إتمام الطلب.");

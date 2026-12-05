@@ -6160,6 +6160,73 @@ header{background:rgba(246,250,254,.97);border-bottom-color:#cbdbe8}
     }finally{spinning=false;}
   }
   document.getElementById("azalWheelSpin")?.addEventListener("click",spin);
+  // Ensure the secure server-side checkout remains the active handler.
+  window.checkout=async function(){
+    const customer_name=document.getElementById("customerName").value.trim();
+    const phone=document.getElementById("customerPhone").value.trim();
+    const address=document.getElementById("customerAddress").value.trim();
+    const notes=document.getElementById("customerNotes").value.trim();
+    const message=document.getElementById("message");
+    const button=document.getElementById("checkoutBtn");
+    message.textContent="";
+    message.classList.remove("success-message");
+    if(!cart.length){message.textContent="السلة فارغة.";return;}
+    if(!customer_name||!phone||!address){message.textContent="عبّي الاسم ورقم الهاتف والعنوان.";return;}
+    button.disabled=true;
+    button.textContent="جاري التحقق وإرسال الطلب...";
+    try{
+      const session=window.azalWheelSession?window.azalWheelSession():null;
+      const coupon=window.azalWheelCoupon||null;
+      const {data,error}=await sb.functions.invoke("azal-wheel",{body:{
+        action:"checkout",
+        session_id:session?.sessionId||null,
+        session_token:session?.sessionToken||null,
+        customer_name,phone,address,notes,
+        items:cart.map(item=>({id:Number(item.id),qty:Number(item.qty)})),
+        coupon_code:coupon?.coupon_code||null
+      }});
+      if(error)throw error;
+      if(!data||!data.order_id)throw new Error(data?.error||"تعذر تأكيد الطلب");
+      const discount=Number(data.discount_amount||0);
+      const total=Number(data.total||0);
+      const tracking=data.tracking_token
+        ?'<a href="track.html?token='+encodeURIComponent(data.tracking_token)+'" style="color:#173a63;text-decoration:underline">تتبّعي طلبك من هون</a>'
+        :"";
+      message.classList.add("success-message");
+      message.innerHTML="تم استلام طلبك بنجاح من متجر أزل 💙<br>رقم طلبك: <b>#"+Number(data.order_id)+"</b>"+
+        (discount>0?"<br>خصم عجلة الحظ: − "+discount.toFixed(2)+" ₪":"")+
+        "<br>الإجمالي بعد الخصم: "+total.toFixed(2)+" ₪"+
+        (data.wheel_prize?"<br>الجائزة: "+escapeHTML(data.wheel_prize):"")+
+        (tracking?"<br>"+tracking:"");
+      cart=[];
+      saveCart();
+      if(coupon){
+        const remaining=Number(data.coupon_uses_remaining||0);
+        if(remaining>0){
+          coupon.used_count=Number(coupon.max_uses||1)-remaining;
+          localStorage.setItem("azal_wheel_coupon",JSON.stringify(coupon));
+        }else{
+          window.azalWheelCoupon=null;
+          localStorage.removeItem("azal_wheel_coupon");
+        }
+      }
+      ["customerName","customerPhone","customerAddress","customerNotes"].forEach(id=>document.getElementById(id).value="");
+      if(typeof renderCart==="function")renderCart();
+    }catch(error){
+      console.error("AZAL secure checkout:",error);
+      let detail=error?.context?.body?.error||error?.context?.body?.message||error?.message||"";
+      try{if(typeof detail==="string"&&detail.trim().startsWith("{"))detail=JSON.parse(detail).error||detail;}catch(e){}
+      if(String(detail).includes("EXPIRED"))message.textContent="انتهت صلاحية جائزة العجلة. يمكنك إكمال الطلب بدونها.";
+      else if(String(detail).includes("USED"))message.textContent="تم استخدام هذه الجائزة مسبقًا. يمكنك إكمال الطلب بدونها.";
+      else if(String(detail).includes("MINIMUM_ORDER_NOT_MET"))message.textContent="قيمة الطلب أقل من الحد الأدنى لاستخدام الجائزة.";
+      else if(String(detail).includes("INSUFFICIENT_STOCK"))message.textContent="إحدى القطع لم تعد متوفرة بالكمية المطلوبة.";
+      else if(String(detail).includes("PRODUCT_UNAVAILABLE"))message.textContent="أحد المنتجات لم يعد متاحًا.";
+      else message.textContent="تعذر إرسال الطلب بأمان. لم يتم تسجيل طلب مكرر؛ حاولي مرة ثانية.";
+    }finally{
+      button.disabled=false;
+      button.textContent="تأكيد الطلب";
+    }
+  };
   loadWheel();
   if(typeof renderCart==="function")renderCart();
 })();

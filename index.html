@@ -4569,6 +4569,11 @@ document.querySelectorAll(".perk-icon").forEach((el,i)=>{
 .azal-topbar-message.azal-fade {
   opacity: 0;
 }
+/* Keep decorative shapes from covering the rotating top message. */
+.topbar{position:relative;isolation:isolate;overflow:hidden}
+.topbar::before,.topbar::after{content:none!important;display:none!important}
+.topbar .azal-fly{display:none!important}
+.azal-topbar-message{position:relative;z-index:1;line-height:1.6;max-width:100%;white-space:normal}
 </style>
 
 <script>
@@ -6053,11 +6058,14 @@ header{background:rgba(246,250,254,.97);border-bottom-color:#cbdbe8}
   let wheelSession=null;
   try{wheelSession=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");}catch(e){wheelSession=null;}
   async function ensureWheelSession(){
-    if(wheelSession?.sessionId&&wheelSession?.sessionToken)return wheelSession;
+    // Revalidate the saved session with the server on every page load/spin.
+    // The server returns the existing session when its token is valid, or creates a fresh one.
     let saved=null;
-    try{saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");}catch(e){}
-    const {data,error}=await sb.functions.invoke("azal-wheel",{body:{action:"init",sessionToken:saved?.sessionToken||null}});
+    try{saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");}catch(e){saved=null;}
+    const savedToken=wheelSession?.sessionToken||saved?.sessionToken||null;
+    const {data,error}=await sb.functions.invoke("azal-wheel",{body:{action:"init",sessionToken:savedToken}});
     if(error)throw error;
+    if(!data?.sessionId||!data?.sessionToken)throw new Error("INVALID_SESSION_RESPONSE");
     wheelSession={sessionId:data.sessionId,sessionToken:data.sessionToken,attemptsUsed:Number(data.attemptsUsed||0)};
     localStorage.setItem(STORAGE_KEY,JSON.stringify(wheelSession));
     return wheelSession;

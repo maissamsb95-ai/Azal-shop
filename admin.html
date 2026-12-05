@@ -2089,7 +2089,7 @@ async function loadWheelAdmin(){
     const unused=spins.filter(sp=>sp.coupon_code&&!sp.redeemed_at);
     document.getElementById("wheelStats").innerHTML=[
       ["مرات التدوير",st.spins||0],["الجوائز الممنوحة",st.wins||won.length],
-      ["قسائم مستخدمة",st.used||0],["قسائم غير مستخدمة (آخر 100)",unused.length]
+      ["قسائم مستخدمة",st.used||0],["قسائم غير مستخدمة",st.unused??unused.length]
     ].map(([label,value])=>`<div class="wheel-stat"><b>${value}</b><span>${label}</span></div>`).join("");
     const by={};
     won.forEach(sp=>{const label=sp.prize_snapshot?.label||"جائزة";by[label]=(by[label]||0)+1;});

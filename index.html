@@ -1666,8 +1666,13 @@ async function checkout(){
       (discount>0?"<br>تم تطبيق خصم عجلة الحظ: "+discount.toFixed(2)+" ₪":"")+
       (tracking?"<br>"+tracking:"");
     cart=[];
-    window.azalWheelCoupon=null;
-    localStorage.removeItem("azal_wheel_coupon");
+    if(window.azalWheelCoupon && Number(data.coupon_uses_remaining||0)>0){
+      window.azalWheelCoupon.used_count=Number(window.azalWheelCoupon.max_uses||1)-Number(data.coupon_uses_remaining);
+      localStorage.setItem("azal_wheel_coupon",JSON.stringify(window.azalWheelCoupon));
+    }else{
+      window.azalWheelCoupon=null;
+      localStorage.removeItem("azal_wheel_coupon");
+    }
     saveCart();
     ["customerName","customerPhone","customerAddress","customerNotes"].forEach(id=>document.getElementById(id).value="");
   }catch(error){

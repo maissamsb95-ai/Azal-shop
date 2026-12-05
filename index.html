@@ -1130,14 +1130,25 @@ footer{
   <div class="categories" id="categories"></div>
 </section>
 
+<section class="section" id="productsSection">
+
+  <div class="products-top">
+    <div>
+      <h2 id="productsTitle">كل المنتجات</h2>
+    </div>
+    <small id="productsCount"></small>
+  </div>
+
+  <div class="products" id="products">
+    <div class="empty">جاري تحميل المنتجات...</div>
+  </div>
+
+</section>
+
+
 <section class="azal-showcase" id="azalNewArrivalsSection" hidden>
   <div class="azal-showcase-head"><span class="azal-showcase-kicker">JUST ARRIVED · AZAL</span><h2>وصل حديثًا إلى أزل 🦋</h2><p>قطع جديدة اختيرت لكِ بكل حب</p></div>
   <div class="azal-showcase-grid" id="azalNewArrivalsGrid"></div>
-</section>
-
-<section class="azal-showcase" id="azalFeaturedSection" hidden>
-  <div class="azal-showcase-head"><span class="azal-showcase-kicker">AZAL SELECTION</span><h2>مختارات من أزل 🦋</h2><p>منتجات اخترناها لكِ بعناية</p></div>
-  <div class="azal-showcase-grid" id="azalFeaturedGrid"></div>
 </section>
 
 <section class="azal-wheel-section" id="azalWheelSection" hidden>
@@ -1157,6 +1168,12 @@ footer{
   </div>
 </section>
 
+
+<section class="azal-showcase" id="azalFeaturedSection" hidden>
+  <div class="azal-showcase-head"><span class="azal-showcase-kicker">AZAL SELECTION</span><h2>مختارات من أزل 🦋</h2><p>منتجات اخترناها لكِ بعناية</p></div>
+  <div class="azal-showcase-grid" id="azalFeaturedGrid"></div>
+</section>
+
 <div class="azal-wheel-modal" id="azalWheelModal" aria-hidden="true">
   <div class="azal-wheel-modal-card">
     <button class="azal-wheel-modal-close" type="button" onclick="closeAzalWheelModal()" aria-label="إغلاق">×</button>
@@ -1170,53 +1187,7 @@ footer{
   </div>
 </div>
 
-<section class="section" id="productsSection">
 
-  <div class="products-top">
-    <div>
-      <h2 id="productsTitle">كل المنتجات</h2>
-    </div>
-    <small id="productsCount"></small>
-  </div>
-
-  <div class="products" id="products">
-    <div class="empty">جاري تحميل المنتجات...</div>
-  </div>
-
-</section>
-
-<footer>
-  <div class="footer-inner">
-
-    <div>
-      <div class="footer-brand">AZAL SHOP</div>
-      <p>
-        اختيارات أنيقة بتفاصيل تشبهك.<br>
-        ستايلك من أزل.
-      </p>
-    </div>
-
-    <div>
-      <h4>تسوّقي</h4>
-      <small>الشالات</small><br>
-      <small>الإكسسوارات</small><br>
-      <small>ملابس الصلاة</small><br>
-      <small>الشنط والعطور</small>
-    </div>
-
-    <div>
-      <h4>AZAL</h4>
-      <small>تسوّق إلكتروني</small><br>
-      <small>سلة وطلبات مباشرة</small><br>
-      <small>توصيل حسب المنطقة</small>
-    </div>
-
-  </div>
-
-  <div class="footer-bottom">
-    © AZAL SHOP — جميع الحقوق محفوظة
-  </div>
-</footer>
 
 <div class="overlay" id="overlay"
  onclick="if(event.target===this)closeCart()">
@@ -1336,15 +1307,19 @@ async function loadProducts(){
     if (error) throw error;
 
     products = Array.isArray(data) ? data : [];
+    const productsSection=document.getElementById("productsSection");
+    if(productsSection)productsSection.hidden=!products.length;
     renderCategories();
     renderHomeShowcases();
     renderProducts();
 
     if (!products.length) {
-      box.innerHTML = '<div class="empty">ما فيه منتجات متاحة حاليًا.</div>';
+      box.innerHTML = "";
     }
   } catch (error) {
     console.error("AZAL products load failed:", error);
+    const productsSection=document.getElementById("productsSection");
+    if(productsSection)productsSection.hidden=true;
     box.innerHTML =
       '<div class="empty">تعذر تحميل المنتجات حاليًا. حاولي تحديث الصفحة بعد قليل.</div>';
   }
@@ -6334,4 +6309,12 @@ body{background:#f8fbfe !important;color:#12283c !important}
 .category-card:hover img,.product:hover .product-image img{transform:none !important}
 .product-image{background:#e4edf5 !important}
 .category-card{background:#dce8f2 !important;border-color:#c5d7e6 !important}
+</style>
+
+<style id="azal-clean-category-cards-and-final-section">
+.category-card:before,.category-card.active:before{background:transparent!important;opacity:0!important}
+.category-card h3{color:#153a63!important;text-shadow:0 1px 5px rgba(255,255,255,.65)!important}
+.category-card>span:not(.category-arrow){color:#385b79!important;text-shadow:0 1px 4px rgba(255,255,255,.75)!important}
+.category-card .category-arrow{background:rgba(255,255,255,.82)!important;color:#153a63!important;border-color:rgba(21,58,99,.2)!important}
+#productsSection[hidden]{display:none!important}
 </style>

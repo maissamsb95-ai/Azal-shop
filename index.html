@@ -1045,7 +1045,7 @@ footer{
       <button onclick="goCategory('إكسسوارات نسائية')">الإكسسوارات</button>
       <button onclick="goCategory('شنط وجزادين')">الشنط</button>
       <button onclick="goCategory('عطور')">العطور</button>
-      <button id="azalWheelNav" hidden onclick="document.getElementById('azalWheelSection').scrollIntoView({behavior:'smooth'})">عجلة الحظ 🦋</button>
+      <button id="azalWheelNav" onclick="document.getElementById('azalWheelSection').scrollIntoView({behavior:'smooth'})">عجلة الحظ 🦋</button>
     </div>
   </nav>
 
@@ -1151,7 +1151,7 @@ footer{
   <div class="azal-showcase-grid" id="azalNewArrivalsGrid"></div>
 </section>
 
-<section class="azal-wheel-section" id="azalWheelSection" hidden>
+<section class="azal-wheel-section" id="azalWheelSection">
   <div class="azal-wheel-glow"></div>
   <div class="azal-wheel-content">
     <div class="azal-wheel-kicker">✦ AZAL SURPRISE ✦</div>
@@ -1163,7 +1163,7 @@ footer{
       <div class="azal-wheel-hub"><span>🦋</span></div>
     </div>
     <button class="azal-wheel-spin" id="azalWheelSpin" type="button">أدر العجلة</button>
-    <div class="azal-wheel-status" id="azalWheelStatus" aria-live="polite"></div>
+    <div class="azal-wheel-status" id="azalWheelStatus" aria-live="polite">جاري تجهيز عجلة الحظ... 🦋</div>
     <div class="azal-wheel-footnote">كل لفة تحمل مفاجأة من أزل ✨</div>
   </div>
 </section>
@@ -6047,7 +6047,7 @@ header{background:rgba(246,250,254,.97);border-bottom-color:#cbdbe8}
 </style>
 
 <script id="azal-wheel-client">
-// Refresh GitHub Pages build for the verified wheel client.
+// AZAL wheel: keep the section visible while configuration loads.
 (function(){
   const STORAGE_KEY="azal_wheel_session";
   let wheelSession=null;
@@ -6205,7 +6205,15 @@ header{background:rgba(246,250,254,.97);border-bottom-color:#cbdbe8}
         setWheelStatus("جائزتك محفوظة: "+window.azalWheelCoupon.prize_label+" — ستُطبّق عند إتمام الطلب.");
         button.disabled=true;button.textContent="تم الحصول على جائزتك";
       }
-    }catch(error){console.error("AZAL wheel load:",error);section.hidden=true;}
+    }catch(error){
+      console.error("AZAL wheel load:",error);
+      section.hidden=false;
+      const navLink=document.getElementById("azalWheelNav");
+      if(navLink)navLink.hidden=false;
+      button.disabled=true;
+      button.textContent="العجلة قيد التحميل";
+      setWheelStatus("تعذّر تحميل إعدادات العجلة مؤقتًا. حدّثي الصفحة بعد لحظات 💙");
+    }
   }
 
   async function spin(){

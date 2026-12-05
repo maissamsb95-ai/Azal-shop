@@ -1649,7 +1649,8 @@ async function checkout(){
   try{
     const {data,error}=await sb.functions.invoke("azal-wheel",{body:{
       action:"checkout",
-      session_id:window.azalWheelSessionId(),
+      session_id:window.azalWheelSession()?.sessionId||null,
+      session_token:window.azalWheelSession()?.sessionToken||null,
       customer_name,phone,address,notes,
       items:cart.map(item=>({id:Number(item.id),qty:Number(item.qty)})),
       coupon_code:window.azalWheelCoupon?.coupon_code||null

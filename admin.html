@@ -2093,7 +2093,7 @@ async function loadWheelAdmin(){
     document.getElementById("wheelPrizeStats").innerHTML="<p><b>الأكثر حصولًا عليها:</b> "+(Object.keys(by).length?Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,v])=>escWheel(k)+" ("+v+")").join(" • "):"لا توجد نتائج بعد")+"</p>";
     document.getElementById("wheelHistory").innerHTML=spins.length?spins.slice(0,35).map(sp=>{
       const coupon=coupons.find(c=>c.code===sp.coupon_code);
-      const state=!sp.coupon_code?"بدون قسيمة":coupon&&Number(coupon.used_count)>0?"مستخدمة":"غير مستخدمة";
+      const state=!sp.coupon_code?"بدون قسيمة":!coupon?"غير متاحة":Number(coupon.used_count)>0?("استخدمت "+coupon.used_count+" من "+coupon.max_uses):"غير مستخدمة";
       return `<div class="wheel-history-row"><span><b>${escWheel(sp.prize_snapshot?.label||"جائزة")}</b><br>${new Date(sp.created_at).toLocaleString("ar")}</span><span>${state}${sp.order_id?" • طلب #"+sp.order_id:""}${sp.coupon_code?" • "+escWheel(sp.coupon_code):""}</span></div>`;
     }).join(""):'<div class="loading">لا توجد لفات حتى الآن.</div>';
     if(msg)msg.textContent="";

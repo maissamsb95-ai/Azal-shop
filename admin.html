@@ -279,6 +279,10 @@ input:focus,select:focus,textarea:focus{border-color:#3975ad}
               onclick="showTab('ordersPanel',this)">
         الطلبات
       </button>
+      <button class="tab"
+              onclick="showTab('wheelPanel',this)">
+        عجلة الحظ 🦋
+      </button>
     </div>
 
 
@@ -404,6 +408,50 @@ input:focus,select:focus,textarea:focus{border-color:#3975ad}
         </div>
       </div>
 
+    </section>
+
+    <section class="panel" id="wheelPanel">
+      <div class="card">
+        <h3>إدارة عجلة الحظ 🦋</h3>
+        <p class="muted">تحكّمي بتشغيل العجلة، النصوص، الألوان، الجوائز واحتمالاتها. مجموع الاحتمالات يُحسب كنِسب وزن تلقائيًا.</p>
+        <div class="grid">
+          <div class="check full-col"><input id="wheelEnabled" type="checkbox"><label for="wheelEnabled">تفعيل عجلة الحظ في المتجر</label></div>
+          <div><label>عنوان القسم</label><input id="wheelTitle"></div>
+          <div><label>وصف القسم</label><input id="wheelDescription"></div>
+          <div><label>نص زر الدوران</label><input id="wheelButtonText"></div>
+          <div><label>نص زر التسوق</label><input id="wheelShopText"></div>
+          <div class="full-col"><label>رسالة الفوز (استخدمي {prize} مكان اسم الجائزة)</label><input id="wheelWinMessage"></div>
+          <div class="full-col"><label>رسالة حاول مرة أخرى</label><input id="wheelLoseMessage"></div>
+          <div><label>عدد المحاولات لكل جلسة</label><input id="wheelMaxSpins" type="number" min="1" max="20"></div>
+          <div class="check"><input id="wheelAllowRetry" type="checkbox"><label for="wheelAllowRetry">إعادة المحاولة مجانًا عند ظهور «حاولي مرة أخرى»</label></div>
+          <div><label>لون الخلفية الأول</label><input id="wheelBgStart" type="color"></div>
+          <div><label>لون الخلفية الثاني</label><input id="wheelBgEnd" type="color"></div>
+          <div class="full-col"><label>رابط صورة خلفية القسم (اختياري)</label><input id="wheelBgImage" type="url" placeholder="https://..."></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+          <h3 style="margin:0">الجوائز والقطاعات</h3>
+          <button class="btn gray" type="button" onclick="addWheelPrizeRow()">+ إضافة جائزة</button>
+        </div>
+        <p class="muted">الاحتمالات أوزان نسبية؛ مثلًا 20 و10 تعني فرصة ضعف الجائزة الثانية. الخصم والقيمة والمدة والحد الأدنى قابلة للتعديل.</p>
+        <div id="wheelPrizesList" class="wheel-prizes-list"></div>
+        <div id="wheelPrizeHint" class="muted"></div>
+        <button class="btn" type="button" id="saveWheelBtn" onclick="saveWheelAdmin()">حفظ إعدادات العجلة</button>
+        <div id="wheelAdminMsg" class="msg"></div>
+      </div>
+
+      <div class="card">
+        <h3>الإحصائيات</h3>
+        <div id="wheelStats" class="wheel-stats-grid"><div class="loading">جاري التحميل...</div></div>
+        <div id="wheelPrizeStats" class="muted"></div>
+      </div>
+
+      <div class="card">
+        <h3>سجل اللفات والقسائم</h3>
+        <div id="wheelHistory" class="wheel-history"><div class="loading">جاري التحميل...</div></div>
+      </div>
     </section>
 
   </div>
@@ -554,6 +602,9 @@ function showTab(id,button){
 
   if(id==="ordersPanel"){
     loadOrders();
+  }
+  if(id==="wheelPanel" && typeof loadWheelAdmin==="function"){
+    loadWheelAdmin();
   }
 }
 
@@ -1963,5 +2014,139 @@ checkSession();
   observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["placeholder","title","aria-label","alt"]});
 })();
 </script>
+<style id="azal-wheel-admin-styles">
+.wheel-prizes-list{display:grid;gap:12px;margin:18px 0}
+.wheel-prize-row{display:grid;grid-template-columns:1.3fr 1fr .7fr .7fr 65px;gap:9px;align-items:end;padding:14px;border:1px solid #dce7f0;border-radius:12px;background:#f8fbfe}
+.wheel-prize-row .wide{grid-column:1/-1}
+.wheel-prize-row label{font-size:11px;margin:0 0 5px}
+.wheel-prize-row input,.wheel-prize-row select{padding:9px;font-size:12px}
+.wheel-prize-row .check{margin:0;justify-content:center}
+.wheel-prize-row .check input{width:auto}
+.wheel-prize-row .remove-prize{border:0;background:#a94d4d;color:#fff;border-radius:7px;padding:10px}
+.wheel-stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.wheel-stat{padding:17px;border-radius:12px;background:#edf4fa;color:#173a63;text-align:center}
+.wheel-stat b{display:block;font-size:25px}
+.wheel-stat span{font-size:12px}
+.wheel-history-row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 4px;border-bottom:1px solid #e7edf3;font-size:12px}
+.wheel-history-row b{color:#173a63}
+@media(max-width:700px){.wheel-prize-row{grid-template-columns:1fr 1fr}.wheel-prize-row .wide{grid-column:1/-1}.wheel-stats-grid{grid-template-columns:repeat(2,1fr)}.wheel-history-row{align-items:flex-start;flex-direction:column}}
+</style>
+<script id="azal-wheel-admin-script">
+function wheelAdminCall(action,extra={}){
+  return sb.functions.invoke("azal-wheel",{body:{action,...extra}});
+}
+function escWheel(value){
+  return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+function wheelPrizeRow(prize={}){
+  const type=prize.prize_type||"percent";
+  const id=prize.id||"";
+  return `<div class="wheel-prize-row" data-id="${escWheel(id)}">
+    <div><label>اسم الجائزة</label><input data-field="label" value="${escWheel(prize.label||"")}" placeholder="خصم 10%"></div>
+    <div><label>نوع الجائزة</label><select data-field="prize_type">
+      <option value="percent" ${type==="percent"?"selected":""}>خصم نسبة %</option>
+      <option value="fixed" ${type==="fixed"?"selected":""}>خصم مبلغ ₪</option>
+      <option value="free_shipping" ${type==="free_shipping"?"selected":""}>شحن مجاني</option>
+      <option value="gift" ${type==="gift"?"selected":""}>هدية مع الطلب</option>
+      <option value="try_again" ${type==="try_again"?"selected":""}>حاولي مرة أخرى</option>
+    </select></div>
+    <div><label>القيمة</label><input data-field="value" type="number" min="0" step="0.01" value="${Number(prize.value||0)}"></div>
+    <div><label>احتمال الفوز</label><input data-field="probability" type="number" min="0" step="0.1" value="${Number(prize.probability||0)}"></div>
+    <div><label>اللون</label><input data-field="color" type="color" value="${/^#[0-9a-f]{6}$/i.test(prize.color||"")?prize.color:"#376b9d"}"></div>
+    <div><label>الصلاحية (يوم)</label><input data-field="expires_in_days" type="number" min="1" max="365" value="${Number(prize.expires_in_days||7)}"></div>
+    <div><label>الحد الأدنى ₪</label><input data-field="min_order" type="number" min="0" step="0.01" value="${Number(prize.min_order||0)}"></div>
+    <div><label>مرات الاستخدام</label><input data-field="max_uses" type="number" min="1" max="100" value="${Number(prize.max_uses||1)}"></div>
+    <div class="wide"><label>أرقام المنتجات المشمولة (اختياري، افصلي بينها بفاصلة)</label><input data-field="eligible_product_ids" value="${escWheel(Array.isArray(prize.eligible_product_ids)?prize.eligible_product_ids.join(","):"")}" placeholder="اتركيه فارغًا لتشمل كل المنتجات"></div>
+    <label class="check"><input data-field="active" type="checkbox" ${prize.active===false?"":"checked"}> مفعّلة</label>
+    <button type="button" class="remove-prize" onclick="this.closest('.wheel-prize-row').remove()">حذف</button>
+  </div>`;
+}
+function addWheelPrizeRow(){
+  const box=document.getElementById("wheelPrizesList");
+  if(box.children.length>=16){alert("الحد الأقصى 16 قطاعًا.");return;}
+  box.insertAdjacentHTML("beforeend",wheelPrizeRow({active:true,prize_type:"try_again",probability:0,color:"#8fb9dc",expires_in_days:7,max_uses:1}));
+}
+async function loadWheelAdmin(){
+  const msg=document.getElementById("wheelAdminMsg");
+  if(msg)msg.textContent="جاري تحميل إعدادات العجلة...";
+  try{
+    const {data,error}=await wheelAdminCall("admin_get");
+    if(error)throw error;
+    const s=data.settings||{};
+    const set=(id,value)=>{const el=document.getElementById(id);if(el)el.value=value??"";};
+    document.getElementById("wheelEnabled").checked=Boolean(s.enabled);
+    document.getElementById("wheelAllowRetry").checked=Boolean(s.allow_retry);
+    set("wheelTitle",s.section_title);set("wheelDescription",s.section_description);
+    set("wheelButtonText",s.spin_button_text);set("wheelShopText",s.shop_button_text);
+    set("wheelWinMessage",s.win_message);set("wheelLoseMessage",s.lose_message);
+    set("wheelMaxSpins",s.max_spins_per_session||1);set("wheelBgStart",s.background_start||"#eaf3fb");
+    set("wheelBgEnd",s.background_end||"#c8def1");set("wheelBgImage",s.background_image_url||"");
+    document.getElementById("wheelPrizesList").innerHTML=(data.prizes||[]).map(wheelPrizeRow).join("");
+    const st=data.stats||{};
+    document.getElementById("wheelStats").innerHTML=[
+      ["مرات التدوير",st.spins||0],["الجوائز الممنوحة",st.won||0],
+      ["قسائم مستخدمة",st.used||0],["قسائم غير مستخدمة",st.unused||0]
+    ].map(([label,value])=>`<div class="wheel-stat"><b>${value}</b><span>${label}</span></div>`).join("");
+    const by=st.by_prize||{};
+    document.getElementById("wheelPrizeStats").innerHTML="<p><b>الأكثر حصولًا عليها:</b> "+(Object.keys(by).length?Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,v])=>escWheel(k)+" ("+v+")").join(" • "):"لا توجد نتائج بعد")+"</p>";
+    const spins=data.spins||[],coupons=data.coupons||[];
+    document.getElementById("wheelHistory").innerHTML=spins.length?spins.slice(0,35).map(sp=>{
+      const coupon=coupons.find(c=>c.code===sp.coupon_code);
+      const state=!sp.coupon_code?"بدون قسيمة":coupon&&Number(coupon.used_count)>0?"مستخدمة":"غير مستخدمة";
+      return `<div class="wheel-history-row"><span><b>${escWheel(sp.prize_snapshot?.label||"جائزة")}</b><br>${new Date(sp.created_at).toLocaleString("ar")}</span><span>${state}${sp.order_id?" • طلب #"+sp.order_id:""}${sp.coupon_code?" • "+escWheel(sp.coupon_code):""}</span></div>`;
+    }).join(""):'<div class="loading">لا توجد لفات حتى الآن.</div>';
+    if(msg)msg.textContent="";
+    updateWheelProbabilityHint();
+  }catch(error){console.error(error);if(msg)msg.textContent="تعذر تحميل إعدادات العجلة. تأكدي من تسجيل الدخول.";}
+}
+function updateWheelProbabilityHint(){
+  const rows=[...document.querySelectorAll("#wheelPrizesList .wheel-prize-row")];
+  const total=rows.reduce((sum,row)=>sum+(row.querySelector('[data-field="active"]').checked?Math.max(0,Number(row.querySelector('[data-field="probability"]').value)||0):0),0);
+  const hint=document.getElementById("wheelPrizeHint");
+  if(hint)hint.textContent="مجموع أوزان الجوائز المفعّلة: "+total.toFixed(1)+" (سيتم تحويلها تلقائيًا إلى احتمالات).";
+}
+document.getElementById("wheelPrizesList")?.addEventListener("input",updateWheelProbabilityHint);
+document.getElementById("wheelPrizesList")?.addEventListener("change",updateWheelProbabilityHint);
+async function saveWheelAdmin(){
+  const btn=document.getElementById("saveWheelBtn"),msg=document.getElementById("wheelAdminMsg");
+  const rows=[...document.querySelectorAll("#wheelPrizesList .wheel-prize-row")];
+  const prizes=rows.map((row)=>({
+    id:row.dataset.id||undefined,
+    label:row.querySelector('[data-field="label"]').value,
+    prize_type:row.querySelector('[data-field="prize_type"]').value,
+    value:Number(row.querySelector('[data-field="value"]').value||0),
+    probability:Number(row.querySelector('[data-field="probability"]').value||0),
+    color:row.querySelector('[data-field="color"]').value,
+    expires_in_days:Number(row.querySelector('[data-field="expires_in_days"]').value||7),
+    min_order:Number(row.querySelector('[data-field="min_order"]').value||0),
+    max_uses:Number(row.querySelector('[data-field="max_uses"]').value||1),
+    eligible_product_ids:row.querySelector('[data-field="eligible_product_ids"]').value.split(",").map(x=>Number(x.trim())).filter(Number.isFinite),
+    active:row.querySelector('[data-field="active"]').checked
+  }));
+  const settings={
+    enabled:document.getElementById("wheelEnabled").checked,
+    section_title:document.getElementById("wheelTitle").value,
+    section_description:document.getElementById("wheelDescription").value,
+    spin_button_text:document.getElementById("wheelButtonText").value,
+    shop_button_text:document.getElementById("wheelShopText").value,
+    win_message:document.getElementById("wheelWinMessage").value,
+    lose_message:document.getElementById("wheelLoseMessage").value,
+    max_spins_per_session:Number(document.getElementById("wheelMaxSpins").value||1),
+    allow_retry:document.getElementById("wheelAllowRetry").checked,
+    background_start:document.getElementById("wheelBgStart").value,
+    background_end:document.getElementById("wheelBgEnd").value,
+    background_image_url:document.getElementById("wheelBgImage").value.trim()
+  };
+  btn.disabled=true;msg.textContent="جاري حفظ الإعدادات...";
+  try{
+    const {data,error}=await wheelAdminCall("admin_save",{settings,prizes});
+    if(error)throw error;
+    msg.textContent="تم حفظ إعدادات عجلة الحظ بنجاح ✓";
+    await loadWheelAdmin();
+  }catch(error){console.error(error);msg.textContent="تعذر الحفظ. تأكدي من وجود جائزتين على الأقل واحتمال فوز أكبر من صفر.";}
+  finally{btn.disabled=false;}
+}
+</script>
+
 </body>
 </html>

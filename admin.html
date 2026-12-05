@@ -2059,13 +2059,24 @@ function wheelPrizeRow(prize={}){
     <div><label>مرات الاستخدام</label><input data-field="max_uses" type="number" min="1" max="100" value="${Number(prize.max_uses||1)}"></div>
     <div class="wide"><label>أرقام المنتجات المشمولة (اختياري، افصلي بينها بفاصلة)</label><input data-field="eligible_product_ids" value="${escWheel(Array.isArray(prize.eligible_product_ids)?prize.eligible_product_ids.join(","):"")}" placeholder="اتركيه فارغًا لتشمل كل المنتجات"></div>
     <label class="check"><input data-field="active" type="checkbox" ${prize.active===false?"":"checked"}> مفعّلة</label>
-    <button type="button" class="remove-prize" onclick="this.closest('.wheel-prize-row').remove()">حذف</button>
+    <div style="display:flex;gap:5px">
+      <button type="button" class="remove-prize" style="background:#547b9e" onclick="moveWheelPrize(this,-1)" title="تقديم القطاع">↑</button>
+      <button type="button" class="remove-prize" style="background:#547b9e" onclick="moveWheelPrize(this,1)" title="تأخير القطاع">↓</button>
+      <button type="button" class="remove-prize" onclick="this.closest('.wheel-prize-row').remove()">حذف</button>
+    </div>
   </div>`;
 }
 function addWheelPrizeRow(){
   const box=document.getElementById("wheelPrizesList");
   if(box.children.length>=16){alert("الحد الأقصى 16 قطاعًا.");return;}
   box.insertAdjacentHTML("beforeend",wheelPrizeRow({active:true,prize_type:"try_again",probability:0,color:"#8fb9dc",expires_in_days:7,max_uses:1}));
+}
+function moveWheelPrize(button,direction){
+  const row=button.closest(".wheel-prize-row"),box=row?.parentElement;
+  if(!row||!box)return;
+  if(direction<0&&row.previousElementSibling)box.insertBefore(row,row.previousElementSibling);
+  if(direction>0&&row.nextElementSibling)box.insertBefore(row.nextElementSibling,row);
+  updateWheelProbabilityHint();
 }
 async function loadWheelAdmin(){
   const msg=document.getElementById("wheelAdminMsg");

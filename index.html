@@ -5976,6 +5976,9 @@ header{background:rgba(246,250,254,.97);border-bottom-color:#cbdbe8}
   window.azalWheelSession=()=>wheelSession;
   try{window.azalWheelCoupon=JSON.parse(localStorage.getItem("azal_wheel_coupon")||"null");}
   catch(e){window.azalWheelCoupon=null;}
+  if(window.azalWheelCoupon&&!window.azalWheelCoupon.spin_id){
+    window.azalWheelCoupon=null;localStorage.removeItem("azal_wheel_coupon");
+  }
   let wheelPrizes=[],wheelSettings={},rotation=0,spinning=false,attemptsLeft=null;
 
   function money(n){return Number(n||0).toFixed(2)+" ₪";}

@@ -5961,8 +5961,9 @@ header{background:rgba(246,250,254,.97);border-bottom-color:#cbdbe8}
 (function(){
   const STORAGE_KEY="azal_wheel_session";
   let wheelSession=null;
+  try{wheelSession=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");}catch(e){wheelSession=null;}
   async function ensureWheelSession(){
-    if(wheelSession)return wheelSession;
+    if(wheelSession?.sessionId&&wheelSession?.sessionToken)return wheelSession;
     let saved=null;
     try{saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");}catch(e){}
     const {data,error}=await sb.functions.invoke("azal-wheel",{body:{action:"init",sessionToken:saved?.sessionToken||null}});

@@ -1030,6 +1030,7 @@ async function loadOrders(){
           <div class="order-items">
             ${itemsHTML || "لا توجد تفاصيل منتجات"}
           </div>
+          ${Number(order.discount_amount||0)>0?'<div style="color:#347a5b;font-weight:700;margin:8px 0">خصم مطبّق: '+Number(order.discount_amount).toFixed(2)+' ₪ • '+escapeHTML(order.wheel_prize||"جائزة عجلة الحظ")+'</div>':""}
 
           <div class="status-row">
 
@@ -2120,7 +2121,7 @@ async function saveWheelAdmin(){
     expires_in_days:Number(row.querySelector('[data-field="expires_in_days"]').value||7),
     min_order:Number(row.querySelector('[data-field="min_order"]').value||0),
     max_uses:Number(row.querySelector('[data-field="max_uses"]').value||1),
-    eligible_product_ids:row.querySelector('[data-field="eligible_product_ids"]').value.split(",").map(x=>Number(x.trim())).filter(Number.isFinite),
+    eligible_product_ids:(()=>{const raw=row.querySelector('[data-field="eligible_product_ids"]').value.trim();return raw?raw.split(",").map(x=>Number(x.trim())).filter(Number.isFinite):[]})(),
     active:row.querySelector('[data-field="active"]').checked
   }));
   const settings={

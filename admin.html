@@ -2071,7 +2071,7 @@ async function loadWheelAdmin(){
   const msg=document.getElementById("wheelAdminMsg");
   if(msg)msg.textContent="جاري تحميل إعدادات العجلة...";
   try{
-    const {data,error}=await wheelAdminCall("admin_get");
+    const {data,error}=await wheelAdminCall("admin-get");
     if(error)throw error;
     const s=data.settings||{};
     const set=(id,value)=>{const el=document.getElementById(id);if(el)el.value=value??"";};
@@ -2084,16 +2084,18 @@ async function loadWheelAdmin(){
     set("wheelBgEnd",s.background_end||"#c8def1");set("wheelBgImage",s.background_image_url||"");
     document.getElementById("wheelPrizesList").innerHTML=(data.prizes||[]).map(wheelPrizeRow).join("");
     const st=data.stats||{};
+    const spins=data.recent||[];
+    const won=spins.filter(sp=>sp.coupon_code);
+    const unused=spins.filter(sp=>sp.coupon_code&&!sp.redeemed_at);
     document.getElementById("wheelStats").innerHTML=[
-      ["مرات التدوير",st.spins||0],["الجوائز الممنوحة",st.won||0],
-      ["قسائم مستخدمة",st.used||0],["قسائم غير مستخدمة",st.unused||0]
+      ["مرات التدوير",st.spins||0],["الجوائز الممنوحة",st.wins||won.length],
+      ["قسائم مستخدمة",st.used||0],["قسائم غير مستخدمة (آخر 100)",unused.length]
     ].map(([label,value])=>`<div class="wheel-stat"><b>${value}</b><span>${label}</span></div>`).join("");
-    const by=st.by_prize||{};
-    document.getElementById("wheelPrizeStats").innerHTML="<p><b>الأكثر حصولًا عليها:</b> "+(Object.keys(by).length?Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,v])=>escWheel(k)+" ("+v+")").join(" • "):"لا توجد نتائج بعد")+"</p>";
-    const spins=data.spins||[],coupons=data.coupons||[];
+    const by={};
+    won.forEach(sp=>{const label=sp.prize_snapshot?.label||"جائزة";by[label]=(by[label]||0)+1;});
+    document.getElementById("wheelPrizeStats").innerHTML="<p><b>الجوائز الأكثر حصولًا عليها (آخر 100 لفة):</b> "+(Object.keys(by).length?Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,v])=>escWheel(k)+" ("+v+")").join(" • "):"لا توجد نتائج بعد")+"</p>";
     document.getElementById("wheelHistory").innerHTML=spins.length?spins.slice(0,35).map(sp=>{
-      const coupon=coupons.find(c=>c.code===sp.coupon_code);
-      const state=!sp.coupon_code?"بدون قسيمة":coupon&&Number(coupon.used_count)>0?"مستخدمة":"غير مستخدمة";
+      const state=!sp.coupon_code?"بدون قسيمة":sp.redeemed_at?"مستخدمة":"غير مستخدمة";
       return `<div class="wheel-history-row"><span><b>${escWheel(sp.prize_snapshot?.label||"جائزة")}</b><br>${new Date(sp.created_at).toLocaleString("ar")}</span><span>${state}${sp.order_id?" • طلب #"+sp.order_id:""}${sp.coupon_code?" • "+escWheel(sp.coupon_code):""}</span></div>`;
     }).join(""):'<div class="loading">لا توجد لفات حتى الآن.</div>';
     if(msg)msg.textContent="";
@@ -2140,7 +2142,7 @@ async function saveWheelAdmin(){
   };
   btn.disabled=true;msg.textContent="جاري حفظ الإعدادات...";
   try{
-    const {data,error}=await wheelAdminCall("admin_save",{settings,prizes});
+    const {data,error}=await wheelAdminCall("admin-save",{settings,prizes});
     if(error)throw error;
     msg.textContent="تم حفظ إعدادات عجلة الحظ بنجاح ✓";
     await loadWheelAdmin();

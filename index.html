@@ -983,16 +983,7 @@ footer{
       </button>
     </div>
 
-    <div class="hero-art">
-      <div class="fabric one"></div>
-      <div class="fabric two"></div>
-      <div class="fabric three"></div>
-
-      <div class="floating-card">
-        <b>AZAL COLLECTION</b>
-        <small>اختيارات ناعمة لكل إطلالة</small>
-      </div>
-    </div>
+    <div class="hero-art" id="azalHeroArt" aria-label="من منتجات أزل"></div>
 
   </div>
 </section>
@@ -1034,14 +1025,15 @@ footer{
 
 <section class="promo">
   <div class="promo-copy">
-    <small>AZAL SPECIAL</small>
-    <h2>إطلالة تبدأ من التفاصيل</h2>
-    <p>اكتشفي تشكيلتنا واختاري القطع اللي تشبه ستايلك.</p>
+    <small>AZAL EDIT</small>
+    <h2>اختيارات أزل، بتفاصيل تشبهك</h2>
+    <p>قطعنا الحقيقية، صورها وأسعارها كما هي في المتجر.</p>
     <button class="btn"
-      onclick="document.getElementById('productsSection').scrollIntoView()">
+      onclick="document.getElementById('productsSection').scrollIntoView({behavior:'smooth'})">
       اكتشفي المجموعة
     </button>
   </div>
+  <div class="promo-art" id="azalPromoArt" aria-label="منتج من أزل"></div>
 </section>
 
 <section class="section" id="productsSection">
@@ -1058,6 +1050,21 @@ footer{
     <div class="empty">جاري تحميل المنتجات...</div>
   </div>
 
+</section>
+
+<section class="azal-reviews-section" id="customerReviews">
+  <div class="azal-reviews-inner">
+    <div class="section-title">
+      <div class="mini">REAL AZAL MOMENTS</div>
+      <h2>آراء زبونات أزل</h2>
+      <p>تجارب حقيقية من زبونات استلمن طلباتهن وشاركونا رأيهن.</p>
+    </div>
+    <div class="azal-reviews-summary" id="azalReviewsSummary" hidden></div>
+    <div class="azal-reviews-grid" id="azalReviewsGrid">
+      <div class="azal-review-empty">آراء زبوناتنا رح تظهر هون بعد ما يشاركونا تجاربهم 🤍</div>
+    </div>
+    <a class="azal-review-link" href="track.html">استلمتِ طلبك؟ شاركينا تقييمكِ ←</a>
+  </div>
 </section>
 
 <section class="story">
@@ -1232,6 +1239,7 @@ async function loadProducts(){
     );
     renderCategories();
     renderProducts();
+    renderAzalProductVisuals();
 
     if (!products.length) {
       box.innerHTML = '<div class="empty">ما فيه منتجات متاحة حاليًا.</div>';
@@ -1267,6 +1275,26 @@ function categoryImageFor(cat){
   }
 
   return items[0] || null;
+}
+
+function renderAzalProductVisuals(){
+  const heroBox = document.getElementById("azalHeroArt");
+  const promoBox = document.getElementById("azalPromoArt");
+  const heroProduct = categoryImageFor("شالات") || products.find(p => p.image_url);
+  const promoProduct = categoryImageFor("ملابس صلاة") ||
+    products.find(p => p.image_url && (!heroProduct || Number(p.id) !== Number(heroProduct.id)));
+
+  if(heroBox && heroProduct && heroProduct.image_url){
+    heroBox.innerHTML = `
+      <img src="${escapeHTML(heroProduct.image_url)}" alt="${escapeHTML(heroProduct.name || "منتج من أزل")}" loading="eager">
+      <span class="hero-product-note">من اختيارات أزل</span>
+    `;
+  }
+  if(promoBox && promoProduct && promoProduct.image_url){
+    promoBox.innerHTML = `
+      <img src="${escapeHTML(promoProduct.image_url)}" alt="${escapeHTML(promoProduct.name || "منتج من أزل")}" loading="lazy">
+    `;
+  }
 }
 
 function renderCategories(){
@@ -6167,6 +6195,254 @@ const newest = products
 })();
 </script>
 <!-- END AZAL SCROLL REVEAL -->
+
+
+<!-- AZAL VINTAGE BOUTIQUE REDESIGN -->
+<style id="azal-vintage-redesign">
+:root{
+  --navy:#68434d;
+  --blue:#a36f79;
+  --sky:#f3e6e2;
+  --soft:#fbf7f2;
+  --ice:#f4ebe5;
+  --text:#3d3030;
+  --muted:#8c7773;
+  --line:#e8d9d2;
+  --white:#fffdf9;
+  --danger:#a34e54;
+  --shadow:0 18px 48px rgba(92,57,65,.11);
+}
+body{background:#fbf8f4;color:var(--text)}
+.topbar{background:#a8757e;color:#fffaf7;letter-spacing:.25px}
+header{background:rgba(255,251,247,.96);border-color:#eadbd5}
+.logo-main{color:#68434d}
+.logo-tag{color:#a17d7c}
+.navbar{border-color:#eee1da}
+.navbar button{color:#715d5b}
+.navbar button:hover{color:#a36f79}
+.icon{color:#68434d}
+.cart-count{background:#a36f79}
+.hero{
+  min-height:530px;
+  background:
+    radial-gradient(circle at 12% 16%,rgba(255,255,255,.88),transparent 34%),
+    linear-gradient(112deg,#f8eeea 0%,#ead4d0 54%,#f8eee8 100%);
+}
+.hero:before{border-color:rgba(104,67,77,.10)}
+.hero:after{color:rgba(104,67,77,.045)}
+.hero-inner{grid-template-columns:1fr 1.05fr;gap:55px;padding:68px 42px}
+.kicker,.section-title .mini{color:#a36f79}
+.hero h1{color:#68434d;font-size:clamp(66px,8vw,108px);letter-spacing:7px}
+.hero h2{color:#65464b;font-family:"Playfair Display",serif;font-size:clamp(25px,3vw,36px);font-weight:600}
+.hero p{color:#806d68}
+.btn-primary{background:#9f6874;color:#fff}
+.btn-primary:hover{box-shadow:0 12px 25px rgba(104,67,77,.22)}
+.hero-art{
+  min-height:390px;
+  position:relative;
+  display:grid;
+  place-items:center;
+  border:1px solid rgba(255,255,255,.8);
+  background:linear-gradient(145deg,#f7ece7,#e7d1ca);
+  box-shadow:0 25px 55px rgba(104,67,77,.12);
+  overflow:hidden;
+}
+.hero-art:before{
+  content:"";
+  position:absolute;inset:16px;
+  border:1px solid rgba(104,67,77,.13);
+  pointer-events:none;z-index:1;
+}
+.hero-art img{
+  width:100%;height:390px;object-fit:contain;
+  padding:25px;mix-blend-mode:multiply;
+}
+.hero-product-note{
+  position:absolute;bottom:18px;left:18px;
+  background:rgba(255,251,247,.92);color:#68434d;
+  padding:9px 15px;font-size:11px;letter-spacing:1px;
+}
+.perks{border-color:var(--line);background:#fffdf9}
+.perk{border-color:var(--line)}
+.perk strong{color:#68434d}
+.perk small{color:#927d78}
+.section-title h2,.products-top h2{color:#68434d}
+.section-title p,.products-top small{color:#927d78}
+.categories{grid-template-columns:repeat(6,minmax(0,1fr));gap:22px}
+.category-card{
+  display:flex!important;flex-direction:column;align-items:center;
+  justify-content:flex-start;min-height:0!important;
+  padding:0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+  overflow:visible!important;text-align:center!important;
+}
+.category-card-image{
+  position:relative!important;inset:auto!important;z-index:0!important;
+  width:100%!important;height:auto!important;aspect-ratio:1/1;
+  border-radius:50%!important;padding:9px!important;
+  object-fit:contain!important;object-position:center!important;
+  background:#f0e1da!important;mix-blend-mode:normal!important;
+  border:1px solid #e6d1c9;box-shadow:0 9px 22px rgba(104,67,77,.08);
+}
+.category-card-shade{display:none!important}
+.category-card-copy{
+  position:static!important;inset:auto!important;
+  width:100%;padding:10px 2px 0;
+  display:flex!important;align-items:center!important;
+  color:#68434d!important;
+}
+.category-card-copy h3{
+  color:#68434d!important;font-family:"Cairo",Arial,sans-serif;
+  font-size:14px!important;font-weight:700!important;
+  text-shadow:none!important;margin:0!important;
+}
+.category-card-copy>span{color:#a17d7c!important;font-size:10px!important}
+.category-card.active .category-card-image{
+  border:2px solid #a36f79!important;background:#ead4cf!important;
+}
+.category-card.active .category-card-copy h3{color:#a36f79!important}
+.category-card:hover{transform:translateY(-4px)!important}
+.promo{
+  max-width:1230px;min-height:300px;margin:18px auto 0;
+  display:grid;grid-template-columns:.9fr 1.1fr;gap:25px;
+  align-items:stretch;padding:22px;
+  background:#b17d83;color:#fffaf7;
+}
+.promo:after{color:rgba(255,255,255,.06)}
+.promo-copy{
+  display:flex;flex-direction:column;align-items:flex-start;
+  justify-content:center;padding:25px 7%;
+}
+.promo small{color:#f7e5df}
+.promo h2{font-family:"Playfair Display",serif;font-size:clamp(27px,3vw,40px);line-height:1.3}
+.promo p{color:#fff1ec}
+.promo .btn{background:#fffaf7;color:#68434d;border-radius:2px}
+.promo-art{min-height:250px;background:#f0e1da;overflow:hidden}
+.promo-art img{width:100%;height:100%;min-height:250px;object-fit:contain;padding:12px;mix-blend-mode:multiply}
+.products{gap:18px}
+.product{
+  border:1px solid #eadbd4!important;border-radius:2px!important;
+  background:#fffdf9!important;box-shadow:0 7px 22px rgba(104,67,77,.055)!important;
+}
+.product:hover{box-shadow:0 16px 32px rgba(104,67,77,.12)!important}
+.product-image{background:#f4ebe5!important;aspect-ratio:4/4.7}
+.product-image img{object-fit:contain!important;padding:9px;mix-blend-mode:multiply}
+.product-badge{background:#fffaf6;color:#875b64;border:1px solid #eadbd4}
+.heart{color:#9f6874}
+.product-body{padding:14px 13px 17px}
+.product-cat{color:#a58d85}
+.product h3{color:#4d393a}
+.price{color:#925d69}
+.add{border-color:#a36f79;color:#80515c;background:#fffaf6;border-radius:2px}
+.add:hover{background:#9f6874;color:#fff}
+.story{background:#f1e4df}
+.story h2{color:#68434d}
+.story p{color:#856f6a}
+.newsletter h2{color:#68434d}
+.newsletter-box{border-color:#a36f79}
+.newsletter button{color:#925d69}
+footer{background:#573a45}
+.footer-inner p,.footer-inner small{color:#e5d3ce}
+.cart{background:#fffaf6}
+.cart-head{border-color:#eadbd4}
+.cart-head h2,.checkout h3{color:#68434d}
+.total{background:#f3e6e2;color:#68434d}
+.checkout input,.checkout textarea{border-color:#e5d3cc;background:#fffdf9}
+.toast{background:#68434d}
+.azal-reviews-section{
+  background:#f7eeea;padding:72px 20px;
+  border-top:1px solid #eadbd4;border-bottom:1px solid #eadbd4;
+}
+.azal-reviews-inner{max-width:1180px;margin:auto}
+.azal-reviews-grid{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;
+}
+.azal-review-card{
+  background:#fffdf9;border:1px solid #eadbd4;padding:23px 20px;
+  box-shadow:0 8px 24px rgba(104,67,77,.06);
+}
+.azal-review-stars{color:#c99a4b;letter-spacing:3px;font-size:18px;direction:ltr;text-align:right}
+.azal-review-comment{color:#665451;line-height:2;margin:12px 0 0;font-size:14px;overflow-wrap:anywhere}
+.azal-review-date{display:block;color:#a58d85;font-size:11px;margin-top:12px}
+.azal-reviews-summary{
+  text-align:center;color:#68434d;margin:-12px 0 24px;font-weight:700;
+}
+.azal-review-empty{
+  grid-column:1/-1;text-align:center;padding:28px 15px;
+  background:#fffaf6;border:1px dashed #d9bdb7;color:#927d78;
+}
+.azal-review-link{
+  display:block;width:max-content;max-width:100%;margin:28px auto 0;
+  color:#87545f;text-decoration:none;border-bottom:1px solid #b98d91;
+  padding:8px 3px;font-weight:700;
+}
+.azal-review-link:hover{color:#68434d}
+@media(max-width:950px){
+  .hero-inner{grid-template-columns:1fr 1fr;gap:25px}
+  .hero-art,.hero-art img{min-height:310px;height:310px}
+  .categories{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  .promo{grid-template-columns:1fr 1fr}
+  .azal-reviews-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:700px){
+  .hero{min-height:0}
+  .hero-inner{grid-template-columns:1fr;padding:45px 18px 35px;gap:25px}
+  .hero-copy{text-align:center}
+  .hero h1{font-size:68px}
+  .hero h2{font-size:24px}
+  .hero-art,.hero-art img{min-height:250px;height:250px}
+  .hero-art{max-width:480px;width:100%;margin:auto}
+  .categories{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:15px 10px!important}
+  .category-card-copy h3{font-size:12px!important}
+  .category-card-copy>span{font-size:9px!important}
+  .promo{grid-template-columns:1fr;padding:12px;gap:10px}
+  .promo-copy{padding:22px 15px}
+  .promo-art,.promo-art img{min-height:210px;height:210px}
+  .products{gap:11px}
+  .product-body{padding:12px 9px 14px}
+  .azal-reviews-section{padding:52px 13px}
+  .azal-reviews-grid{grid-template-columns:1fr}
+}
+@media(max-width:380px){
+  .categories{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+</style>
+
+<script id="azal-customer-reviews">
+(async function(){
+  const grid=document.getElementById("azalReviewsGrid");
+  const summary=document.getElementById("azalReviewsSummary");
+  if(!grid || typeof sb==="undefined") return;
+  try{
+    const {data,error}=await sb.rpc("azal_public_reviews");
+    if(error) throw error;
+    const reviews=Array.isArray(data)?data:[];
+    if(!reviews.length){
+      grid.innerHTML='<div class="azal-review-empty">لسه ما وصلتنا تقييمات منشورة. بعد استلام طلبك، شاركينا رأيك حتى نضيف تجربتك بكل حب 🤍</div>';
+      return;
+    }
+    const average=reviews.reduce((sum,r)=>sum+Number(r.rating||0),0)/reviews.length;
+    summary.hidden=false;
+    summary.textContent=`متوسط التقييم ${average.toFixed(1)} من 5  ·  ${reviews.length} تقييم`;
+    grid.innerHTML=reviews.map(r=>{
+      const stars="★".repeat(Math.max(0,Math.min(5,Number(r.rating)||0)))+
+        "☆".repeat(5-Math.max(0,Math.min(5,Number(r.rating)||0)));
+      const comment=String(r.comment||"").trim();
+      return `
+        <article class="azal-review-card">
+          <div class="azal-review-stars" aria-label="تقييم ${Number(r.rating)||0} من 5">${stars}</div>
+          <p class="azal-review-comment">${comment?escapeHTML(comment):"تجربة جميلة مع أزل 🤍"}</p>
+          <small class="azal-review-date">تقييم من زبونة أزل · ${new Date(r.created_at).toLocaleDateString("ar")}</small>
+        </article>
+      `;
+    }).join("");
+  }catch(error){
+    console.error("AZAL public reviews:",error);
+    grid.innerHTML='<div class="azal-review-empty">تعذر تحميل التقييمات حاليًا، حاولي تحديث الصفحة لاحقًا.</div>';
+  }
+})();
+</script>
+<!-- END AZAL VINTAGE BOUTIQUE REDESIGN -->
 
 </body>
 </html>

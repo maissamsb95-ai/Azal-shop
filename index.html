@@ -1285,14 +1285,13 @@ function renderCategories(){
         aria-label="تسوّقي قسم ${escapeHTML(cat)}">
         ${image}
         <span class="category-card-shade" aria-hidden="true"></span>
-        <span class="category-card-copy">
+        <div class="category-card-copy">
           <h3>${escapeHTML(cat)}</h3>
           <span>تسوّقي القسم</span>
-        </span>
+        </div>
       </button>
     `;
   }).join("");
-}
 
 
 function selectCategory(index){

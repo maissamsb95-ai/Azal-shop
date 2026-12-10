@@ -6089,5 +6089,84 @@ const newest = products
 }
 </style>
 
+
+<!-- AZAL SCROLL REVEAL 2026-12-10 -->
+<style id="azal-scroll-reveal">
+@media (prefers-reduced-motion: no-preference) {
+  .azal-reveal-ready .azal-reveal {
+    opacity: 0;
+    transform: translateY(26px);
+    transition: opacity .65s ease, transform .65s cubic-bezier(.2,.7,.2,1);
+    will-change: opacity, transform;
+  }
+  .azal-reveal-ready .azal-reveal.azal-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .azal-reveal-ready .category-card.azal-visible:hover,
+  .azal-reveal-ready .product.azal-visible:hover {
+    transform: translateY(-4px);
+  }
+  .azal-reveal-ready .categories .category-card:nth-child(2),
+  .azal-reveal-ready .products .product:nth-child(2),
+  .azal-reveal-ready .perks-inner .perk:nth-child(2) { transition-delay: .07s; }
+  .azal-reveal-ready .categories .category-card:nth-child(3),
+  .azal-reveal-ready .products .product:nth-child(3),
+  .azal-reveal-ready .perks-inner .perk:nth-child(3) { transition-delay: .14s; }
+  .azal-reveal-ready .categories .category-card:nth-child(4),
+  .azal-reveal-ready .products .product:nth-child(4),
+  .azal-reveal-ready .perks-inner .perk:nth-child(4) { transition-delay: .21s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .azal-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+}
+</style>
+<script>
+(function () {
+  "use strict";
+  if (!("IntersectionObserver" in window) ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const selectors = [
+    ".section-title", ".category-card", ".promo-copy", ".perk",
+    ".product", ".story-inner", ".newsletter", ".footer-inner > *"
+  ].join(",");
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("azal-visible");
+      observer.unobserve(entry.target);
+    });
+  }, { threshold: 0.12, rootMargin: "0px 0px -35px 0px" });
+
+  function watch(root) {
+    if (!root || !root.querySelectorAll) return;
+    if (root.matches && root.matches(selectors) && !root.classList.contains("azal-reveal")) {
+      root.classList.add("azal-reveal");
+      observer.observe(root);
+    }
+    root.querySelectorAll(selectors).forEach((element) => {
+      if (element.classList.contains("azal-reveal")) return;
+      element.classList.add("azal-reveal");
+      observer.observe(element);
+    });
+  }
+
+  document.documentElement.classList.add("azal-reveal-ready");
+  watch(document);
+
+  const changes = new MutationObserver((records) => {
+    records.forEach((record) => {
+      record.addedNodes.forEach((node) => {
+        if (node.nodeType === 1) watch(node);
+      });
+    });
+  });
+  changes.observe(document.body, { childList: true, subtree: true });
+})();
+</script>
+<!-- END AZAL SCROLL REVEAL -->
+
 </body>
 </html>

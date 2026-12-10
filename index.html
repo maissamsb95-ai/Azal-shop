@@ -1282,9 +1282,10 @@ function renderAzalProductVisuals(){
   const promoBox = document.getElementById("azalPromoArt");
   const heroProduct = categoryImageFor("شالات") || products.find(p => p.image_url);
   const promoProduct = products.find(p =>
-    String(p.name || "").includes("شال كشميري") && p.image_url
-  ) || categoryImageFor("شالات") ||
-    products.find(p => p.image_url && (!heroProduct || Number(p.id) !== Number(heroProduct.id)));
+    Number(p.id) === 59 && p.image_url
+  ) || products.find(p =>
+    String(p.name || "").includes("حلق ستانلس ١") && p.image_url
+  ) || products.find(p => p.image_url && (!heroProduct || Number(p.id) !== Number(heroProduct.id)));
 
   if(heroBox && heroProduct && heroProduct.image_url){
     heroBox.innerHTML = `

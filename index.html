@@ -1255,7 +1255,7 @@ function categoryImageFor(cat){
   const preferredNames = {
     "شالات": ["شال مودال الغزال", "مودال الغزال"],
     "مكملات حجاب": ["لاصق شال", "معاصم دانتيل", "قبة قميص"],
-    "ملابس صلاة": ["اسدال معرق مع شال عماني", "اسدال عماني", "طقم صلاة مخمل قطعتين"],
+    "ملابس صلاة": ["طقم صلاة مخمل قطعتين", "طقم صلاة قطعة وحدة مطرز"],
     "إكسسوارات نسائية": ["سنسال فراشة ذهبي", "عقد PANADORA", "اسوارة توليب"],
     "شنط وجزادين": ["شنطة ديور", "شنطة ماركة كوتش", "شنطة YSL"],
     "ساعات": ["طقم ساعة واسوارتين ذهبي", "ساعة ماركة رولكس"],
@@ -6379,7 +6379,7 @@ footer{background:#573a45}
 .azal-review-link:hover{color:#68434d}
 @media(max-width:950px){
   .hero-inner{grid-template-columns:1fr 1fr;gap:25px}
-  .hero-art,.hero-art img{min-height:310px;height:310px}
+  .hero-art{display:grid!important}.hero-art,.hero-art img{min-height:310px;height:310px}
   .categories{grid-template-columns:repeat(3,minmax(0,1fr))!important}
   .promo{grid-template-columns:1fr 1fr}
   .azal-reviews-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -6390,7 +6390,7 @@ footer{background:#573a45}
   .hero-copy{text-align:center}
   .hero h1{font-size:68px}
   .hero h2{font-size:24px}
-  .hero-art,.hero-art img{min-height:250px;height:250px}
+  .hero-art{display:grid!important}.hero-art,.hero-art img{min-height:250px;height:250px}
   .hero-art{max-width:480px;width:100%;margin:auto}
   .categories{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:15px 10px!important}
   .category-card-copy h3{font-size:12px!important}

@@ -12,14 +12,14 @@
 @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap');
 
 :root{
-  --navy:#153a63;
-  --blue:#376b9d;
-  --sky:#eaf3fb;
-  --soft:#f6f9fc;
-  --ice:#eef5fa;
-  --text:#172b3d;
-  --muted:#788b9d;
-  --line:#dce7f0;
+  --navy:#68434d;
+  --blue:#68434d;
+  --sky:#f4ebe5;
+  --soft:#f4ebe5;
+  --ice:#f4ebe5;
+  --text:#68434d;
+  --muted:#a36f79;
+  --line:#f4ebe5;
   --white:#fff;
   --danger:#a94c4c;
   --shadow:0 18px 50px rgba(23,58,99,.10);
@@ -122,13 +122,13 @@ header{
 
 .logo-tag{
   margin-top:8px;
-  color:#8295a7;
+  color:#a36f79;
   font-size:9px;
   letter-spacing:3px;
 }
 
 .navbar{
-  border-top:1px solid #edf2f6;
+  border-top:1px solid #f4ebe5;
 }
 
 .navbar-inner{
@@ -147,7 +147,7 @@ header{
 .navbar button{
   border:0;
   background:none;
-  color:#53687c;
+  color:#a36f79;
   font-size:13px;
   transition:.2s;
 }
@@ -181,7 +181,7 @@ header{
   background:
     radial-gradient(circle at 18% 15%,rgba(113,164,207,.22),transparent 30%),
     radial-gradient(circle at 82% 75%,rgba(42,91,137,.12),transparent 32%),
-    linear-gradient(120deg,#f7fbff,#e9f3fa 48%,#fdfefe);
+    linear-gradient(120deg,#f4ebe5,#f4ebe5 48%,#f4ebe5);
 }
 
 .hero:before{
@@ -240,13 +240,13 @@ header{
 
 .hero h2{
   margin:15px 0 12px;
-  color:#38546d;
+  color:#68434d;
   font-size:28px;
   font-weight:500;
 }
 
 .hero p{
-  color:#73879a;
+  color:#a36f79;
   line-height:2;
   max-width:520px;
   margin:0 0 28px;
@@ -283,21 +283,21 @@ header{
 
 .fabric.one{
   width:340px;height:390px;
-  background:linear-gradient(140deg,#dceaf5,#f9fcff 48%,#b8d1e4);
+  background:linear-gradient(140deg,#f4ebe5,#f4ebe5 48%,#f4ebe5);
   right:5%;top:5%;
   transform:rotate(-15deg);
 }
 
 .fabric.two{
   width:300px;height:350px;
-  background:linear-gradient(140deg,#a9c5dc,#edf5fa 55%,#759bb9);
+  background:linear-gradient(140deg,#f4ebe5,#f4ebe5 55%,#a36f79);
   right:25%;top:20%;
   transform:rotate(18deg);
 }
 
 .fabric.three{
   width:260px;height:300px;
-  background:linear-gradient(140deg,#edf5fa,#bcd3e4);
+  background:linear-gradient(140deg,#f4ebe5,#f4ebe5);
   right:5%;top:35%;
   transform:rotate(28deg);
 }
@@ -397,7 +397,7 @@ header{
   position:relative;
   min-height:165px;
   border:1px solid var(--line);
-  background:linear-gradient(145deg,#f9fcfe,#eaf3f9);
+  background:linear-gradient(145deg,#f4ebe5,#f4ebe5);
   overflow:hidden;
   padding:22px;
   text-align:right;
@@ -426,11 +426,11 @@ header{
 }
 
 .category-number{
-  color:#9cb2c5;
+  color:#a36f79;
   font-size:11px;
 }
 
-.category-card.active .category-number{color:#cbd8e4}
+.category-card.active .category-number{color:#f4ebe5}
 
 .category-card h3{
   margin:25px 0 5px;
@@ -442,7 +442,7 @@ header{
   color:var(--muted);
 }
 
-.category-card.active span{color:#d7e2ec}
+.category-card.active span{color:#f4ebe5}
 
 .promo{
   margin:20px auto 0;
@@ -450,7 +450,7 @@ header{
   min-height:280px;
   background:
     linear-gradient(90deg,rgba(21,58,99,.97),rgba(46,93,136,.88)),
-    #173a63;
+    #68434d;
   color:#fff;
   display:flex;
   align-items:center;
@@ -472,7 +472,7 @@ header{
 
 .promo-copy{position:relative;z-index:2}
 
-.promo small{letter-spacing:3px;color:#c7d8e6}
+.promo small{letter-spacing:3px;color:#f4ebe5}
 
 .promo h2{
   font-size:35px;
@@ -480,7 +480,7 @@ header{
 }
 
 .promo p{
-  color:#d9e5ef;
+  color:#f4ebe5;
   margin:0 0 20px;
 }
 
@@ -564,7 +564,7 @@ header{
 }
 
 .product-cat{
-  color:#91a0ae;
+  color:#a36f79;
   font-size:10px;
 }
 
@@ -609,7 +609,7 @@ header{
 }
 
 .story{
-  background:#f4f8fb;
+  background:#f4ebe5;
   margin-top:20px;
 }
 
@@ -1483,7 +1483,7 @@ function renderCart(){
 
   if(!cart.length){
     box.innerHTML=
-      '<div style="text-align:center;color:#788b9d;padding:40px 5px">سلتك فارغة حاليًا 🤍</div>';
+      '<div style="text-align:center;color:#a36f79;padding:40px 5px">سلتك فارغة حاليًا 🤍</div>';
   }else{
     box.innerHTML=cart.map((item,index)=>`
       <div class="cart-row">
@@ -1608,7 +1608,7 @@ loadProducts();
 <style>
 /* وصف المنتج */
 .product-description{
-  color:#6f8294;
+  color:#a36f79;
   font-size:12px;
   line-height:1.8;
   margin:7px 0 10px;
@@ -1676,12 +1676,12 @@ loadProducts();
 .qty button{
   border-radius:7px;
   font-weight:800;
-  color:#153a63;
+  color:#68434d;
 }
 
 .message.success-message{
-  background:#eef5fa;
-  border:1px solid #dce7f0;
+  background:#f4ebe5;
+  border:1px solid #f4ebe5;
   padding:16px;
   border-radius:12px;
   line-height:2;
@@ -2031,7 +2031,7 @@ const trackingToken = crypto.randomUUID();
 نتمنى لك تجربة جميلة مع AZAL ✨
 <br><br>
 <a href="track.html?token=${trackingToken}"
-   style="display:inline-block;background:#153a63;color:white;
+   style="display:inline-block;background:#68434d;color:white;
    padding:12px 22px;border-radius:12px;text-decoration:none;
    font-weight:bold;">
   🦋 تتبّعي طلبك من هون
@@ -2076,14 +2076,14 @@ setTimeout(()=>{
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,600&family=Cairo:wght@300;400;500;600;700;800&display=swap');
 
 :root{
-  --navy:#102f50;
+  --navy:#68434d;
   --blue:#477ca8;
-  --powder:#dcecf7;
-  --ice:#f2f8fc;
+  --powder:#f4ebe5;
+  --ice:#f4ebe5;
   --gold:#c6a76d;
-  --text:#17324a;
-  --muted:#71879a;
-  --line:#d9e8f2;
+  --text:#68434d;
+  --muted:#a36f79;
+  --line:#f4ebe5;
   --shadow:0 18px 50px rgba(16,47,80,.12);
 }
 
@@ -2092,12 +2092,12 @@ body{
   background:
     radial-gradient(circle at 10% 15%,rgba(152,196,226,.10),transparent 25%),
     radial-gradient(circle at 90% 55%,rgba(198,167,109,.06),transparent 25%),
-    #fcfeff;
+    #f4ebe5;
 }
 
 /* ===== الشريط العلوي ===== */
 .topbar{
-  background:linear-gradient(90deg,#0d2946,#1e527d,#0d2946);
+  background:linear-gradient(90deg,#68434d,#68434d,#68434d);
   letter-spacing:.3px;
   box-shadow:0 3px 15px rgba(16,47,80,.15);
 }
@@ -2123,7 +2123,7 @@ header{
   font-weight:600;
   font-style:italic;
   letter-spacing:9px !important;
-  color:#153e65 !important;
+  color:#68434d !important;
   text-shadow:0 4px 16px rgba(40,91,135,.12);
 }
 
@@ -2143,13 +2143,13 @@ header{
   left:-27px;
   top:2px;
   font-size:25px;
-  color:#7da7c7;
+  color:#a36f79;
   transform:rotate(-22deg);
   opacity:.9;
 }
 
 .logo-tag{
-  color:#718ca3 !important;
+  color:#a36f79 !important;
   letter-spacing:4px !important;
   font-size:8px !important;
   position:relative;
@@ -2203,7 +2203,7 @@ header{
   background:
     radial-gradient(circle at 80% 18%,rgba(111,164,203,.32),transparent 27%),
     radial-gradient(circle at 15% 78%,rgba(198,167,109,.10),transparent 22%),
-    linear-gradient(125deg,#ffffff 0%,#eef7fd 43%,#d9ebf7 100%) !important;
+    linear-gradient(125deg,#ffffff 0%,#f4ebe5 43%,#f4ebe5 100%) !important;
 }
 
 .hero::before{
@@ -2246,7 +2246,7 @@ header{
   font-weight:600;
   font-size:clamp(95px,11vw,155px) !important;
   letter-spacing:12px !important;
-  color:#143e63 !important;
+  color:#68434d !important;
   text-shadow:0 12px 35px rgba(31,78,116,.13);
   position:relative;
   display:inline-block;
@@ -2265,16 +2265,16 @@ header{
 .hero h2{
   font-size:31px !important;
   font-weight:600 !important;
-  color:#274e6d !important;
+  color:#68434d !important;
 }
 
 .hero p{
   font-size:14px;
-  color:#607d93 !important;
+  color:#68434d !important;
 }
 
 .btn-primary{
-  background:linear-gradient(135deg,#123958,#2e638c) !important;
+  background:linear-gradient(135deg,#68434d,#68434d) !important;
   border-radius:30px !important;
   padding:15px 34px !important;
   box-shadow:0 12px 30px rgba(18,57,88,.20);
@@ -2294,12 +2294,12 @@ header{
 }
 
 .fabric.one{
-  background:linear-gradient(145deg,#b9d6e9,#f8fcff 48%,#8eb7d3) !important;
+  background:linear-gradient(145deg,#f4ebe5,#f4ebe5 48%,#a36f79) !important;
 }
 
 .fabric.two{
   animation-delay:-1.5s;
-  background:linear-gradient(145deg,#7fa9c7,#eaf5fc 55%,#527f9f) !important;
+  background:linear-gradient(145deg,#a36f79,#f4ebe5 55%,#a36f79) !important;
 }
 
 .fabric.three{
@@ -2325,7 +2325,7 @@ header{
 }
 
 .perk:hover{
-  background:#f2f8fc;
+  background:#f4ebe5;
   transform:translateY(-3px);
 }
 
@@ -2368,7 +2368,7 @@ header{
   border-radius:22px !important;
   background:
     radial-gradient(circle at 10% 100%,rgba(90,143,182,.16),transparent 35%),
-    linear-gradient(145deg,#ffffff,#edf6fb) !important;
+    linear-gradient(145deg,#ffffff,#f4ebe5) !important;
   box-shadow:0 8px 30px rgba(20,61,93,.06);
   transition:.35s !important;
 }
@@ -2378,7 +2378,7 @@ header{
   position:absolute;
   left:20px;
   top:18px;
-  color:#9ebbd0;
+  color:#a36f79;
   font-size:13px;
 }
 
@@ -2390,7 +2390,7 @@ header{
 .category-card.active{
   background:
     radial-gradient(circle at 20% 100%,rgba(117,170,209,.35),transparent 38%),
-    linear-gradient(145deg,#102f50,#32678f) !important;
+    linear-gradient(145deg,#68434d,#68434d) !important;
 }
 
 .category-card h3{
@@ -2403,7 +2403,7 @@ header{
   min-height:330px !important;
   background:
     radial-gradient(circle at 85% 20%,rgba(130,181,218,.35),transparent 28%),
-    linear-gradient(120deg,#0c2a47,#1e527a 60%,#356f99) !important;
+    linear-gradient(120deg,#68434d,#68434d 60%,#68434d) !important;
   box-shadow:0 30px 60px rgba(15,48,75,.18);
 }
 
@@ -2441,7 +2441,7 @@ header{
 }
 
 .product-image{
-  background:linear-gradient(145deg,#edf6fb,#dcecf6) !important;
+  background:linear-gradient(145deg,#f4ebe5,#f4ebe5) !important;
 }
 
 .product-image img{
@@ -2464,19 +2464,19 @@ header{
 }
 
 .product-cat{
-  color:#8da4b6 !important;
+  color:#a36f79 !important;
   letter-spacing:.5px;
 }
 
 .product h3{
-  color:#173d5c;
+  color:#68434d;
   font-size:16px !important;
 }
 
 .product-description{
-  border-right:2px solid #d5b77e;
+  border-right:2px solid #a36f79;
   padding-right:9px;
-  color:#73889a !important;
+  color:#a36f79 !important;
 }
 
 .price{
@@ -2486,12 +2486,12 @@ header{
 .add{
   border-radius:25px !important;
   padding:12px !important;
-  background:linear-gradient(135deg,#fff,#f6fbfe) !important;
+  background:linear-gradient(135deg,#fff,#f4ebe5) !important;
 }
 
 .add:hover{
   color:#fff !important;
-  background:linear-gradient(135deg,#123958,#32698f) !important;
+  background:linear-gradient(135deg,#68434d,#68434d) !important;
   transform:translateY(-2px);
 }
 
@@ -2499,7 +2499,7 @@ header{
 .story{
   background:
     radial-gradient(circle at 50% 0,rgba(117,167,203,.18),transparent 35%),
-    linear-gradient(180deg,#f5faff,#edf6fb) !important;
+    linear-gradient(180deg,#f4ebe5,#f4ebe5) !important;
 }
 
 .story h2{
@@ -2531,18 +2531,18 @@ header{
   border-radius:14px;
   padding:13px !important;
   margin:8px 0;
-  background:#f8fbfd;
-  border:1px solid #e4eef5 !important;
+  background:#f4ebe5;
+  border:1px solid #f4ebe5 !important;
 }
 
 .qty button{
   border-radius:50% !important;
-  color:#153a63;
+  color:#68434d;
   transition:.2s;
 }
 
 .qty button:hover{
-  background:#153a63 !important;
+  background:#68434d !important;
   color:#fff;
 }
 
@@ -2554,7 +2554,7 @@ header{
 footer{
   background:
     radial-gradient(circle at 80% 20%,rgba(83,139,181,.25),transparent 28%),
-    #0c2944 !important;
+    #68434d !important;
 }
 
 .footer-brand{
@@ -2726,7 +2726,7 @@ document.querySelectorAll(".perk-icon").forEach((el,i)=>{
       145deg,
       #dff4ff 5%,
       #7db5dc 48%,
-      #245f91 100%
+      #68434d 100%
     );
   border:1px solid rgba(25,72,109,.28);
 }
@@ -2755,7 +2755,7 @@ document.querySelectorAll(".perk-icon").forEach((el,i)=>{
   top:4px;
   left:8px;
   border-radius:5px;
-  background:#173f63;
+  background:#68434d;
 }
 
 /* مسار الطيران حول AZAL */
@@ -3149,13 +3149,13 @@ document.querySelectorAll(".perk-icon").forEach((el,i)=>{
             x1="0" y1="0" x2="1" y2="1">
 
             <stop offset="0%"
-              stop-color="#eef9ff"/>
+              stop-color="#f4ebe5"/>
 
             <stop offset="48%"
               stop-color="#82bce2"/>
 
             <stop offset="100%"
-              stop-color="#245d8b"/>
+              stop-color="#68434d"/>
 
           </linearGradient>
         </defs>
@@ -3170,7 +3170,7 @@ document.querySelectorAll(".perk-icon").forEach((el,i)=>{
                C17 40,22 31,25 24Z"
 
             fill="url(#azalButterflyBlue)"
-            stroke="#376b9d"
+            stroke="#68434d"
             stroke-width="1"/>
 
           <path
@@ -3194,7 +3194,7 @@ document.querySelectorAll(".perk-icon").forEach((el,i)=>{
                C33 40,28 31,25 24Z"
 
             fill="url(#azalButterflyBlue)"
-            stroke="#376b9d"
+            stroke="#68434d"
             stroke-width="1"/>
 
           <path
@@ -3213,24 +3213,24 @@ document.querySelectorAll(".perk-icon").forEach((el,i)=>{
           cy="23"
           rx="2.2"
           ry="9"
-          fill="#153a63"/>
+          fill="#68434d"/>
 
         <circle
           cx="25"
           cy="13"
           r="2.2"
-          fill="#153a63"/>
+          fill="#68434d"/>
 
         <path
           d="M24 12 C20 7,18 7,17 5"
           fill="none"
-          stroke="#153a63"
+          stroke="#68434d"
           stroke-width="1"/>
 
         <path
           d="M26 12 C30 7,32 7,33 5"
           fill="none"
-          stroke="#153a63"
+          stroke="#68434d"
           stroke-width="1"/>
 
       </svg>
@@ -3282,8 +3282,8 @@ document.querySelectorAll(".perk-icon").forEach((el,i)=>{
   background:
     linear-gradient(
       135deg,
-      #fbfdff 0%,
-      #f1f8fd 48%,
+      #f4ebe5 0%,
+      #f4ebe5 48%,
       #ffffff 100%
     ) !important;
 }
@@ -3698,18 +3698,18 @@ document.querySelectorAll(".perk-icon").forEach((el,i)=>{
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  color: #153a63;
+  color: #68434d;
   text-decoration: none;
   font-weight: 700;
   font-size: 14px;
   padding: 12px 18px;
-  border: 1px solid #dce7f0;
+  border: 1px solid #f4ebe5;
   border-radius: 30px;
   background: #fff;
   transition: .2s;
 }
 .azal-instagram-link:hover {
-  background: #eaf3fb;
+  background: #f4ebe5;
 }
 .azal-instagram-link svg {
   width: 22px;
@@ -3761,16 +3761,16 @@ document.querySelectorAll(".perk-icon").forEach((el,i)=>{
   margin-bottom:26px;
 }
 .azal-new-heading small{
-  color:#7593b0;
+  color:#a36f79;
   letter-spacing:3px;
 }
 .azal-new-heading h2{
-  color:#153a63;
+  color:#68434d;
   font-size:27px;
   margin:8px 0;
 }
 .azal-new-heading p{
-  color:#788b9d;
+  color:#a36f79;
   font-size:13px;
 }
 .azal-new-grid{
@@ -3779,11 +3779,11 @@ document.querySelectorAll(".perk-icon").forEach((el,i)=>{
   gap:17px;
 }
 .azal-new-card{
-  border:1px solid #e0eaf2;
+  border:1px solid #f4ebe5;
   border-radius:15px;
   overflow:hidden;
   background:#fff;
-  box-shadow:0 7px 22px #153a6310;
+  box-shadow:0 7px 22px #68434d10;
 }
 .azal-new-image{
   position:relative;
@@ -3798,7 +3798,7 @@ document.querySelectorAll(".perk-icon").forEach((el,i)=>{
   position:absolute;
   top:10px;
   right:10px;
-  background:#153a63;
+  background:#68434d;
   color:white;
   font-size:11px;
   padding:5px 12px;
@@ -3809,17 +3809,17 @@ document.querySelectorAll(".perk-icon").forEach((el,i)=>{
   text-align:center;
 }
 .azal-new-info h3{
-  color:#173a63;
+  color:#68434d;
   font-size:15px;
   margin:5px 0 10px;
 }
 .azal-new-price{
   font-weight:bold;
-  color:#376b9d;
+  color:#68434d;
   margin-bottom:12px;
 }
 .azal-new-info button{
-  background:#153a63;
+  background:#68434d;
   color:white;
   border:0;
   border-radius:9px;
@@ -3828,7 +3828,7 @@ document.querySelectorAll(".perk-icon").forEach((el,i)=>{
   cursor:pointer;
 }
 .azal-new-info button:disabled{
-  background:#aebdcb;
+  background:#a36f79;
   cursor:not-allowed;
 }
 @media(max-width:650px){
@@ -3928,15 +3928,15 @@ const newest = products
 .azal-colors {
   margin: 12px 0;
   padding: 12px;
-  background: #f2f7fc;
-  border: 1px solid #dce9f5;
+  background: #f4ebe5;
+  border: 1px solid #f4ebe5;
   border-radius: 12px;
   direction: rtl;
 }
 
 .azal-colors label {
   display: block;
-  color: #173a63;
+  color: #68434d;
   font-size: 12px;
   font-weight: 700;
   margin-bottom: 8px;
@@ -3945,10 +3945,10 @@ const newest = products
 .azal-color-select {
   width: 100%;
   padding: 10px;
-  border: 1px solid #b7cde0;
+  border: 1px solid #f4ebe5;
   border-radius: 8px;
   background: white;
-  color: #173a63;
+  color: #68434d;
   font-family: inherit;
   font-size: 13px;
   outline-color: #588fc4;
@@ -4206,7 +4206,7 @@ const newest = products
   height: 31px;
   border-radius: 50%;
   border: 2px solid white;
-  box-shadow: 0 0 0 1px #c6d3df;
+  box-shadow: 0 0 0 1px #f4ebe5;
   cursor: pointer;
   transition: .2s;
   flex-shrink: 0;
@@ -4217,14 +4217,14 @@ const newest = products
 }
 
 .azal-color-dot.selected {
-  box-shadow: 0 0 0 3px #285f99;
+  box-shadow: 0 0 0 3px #68434d;
   transform: scale(1.1);
 }
 
 .azal-selected-name {
   font-size: 12px;
   font-weight: 700;
-  color: #173a63;
+  color: #68434d;
   margin-top: 8px;
 }
 </style>
@@ -4239,7 +4239,7 @@ const newest = products
     "بني": "#82543c",
     "رمادي": "#a3a3a3",
     "سكني غامق": "#555963",
-    "كحلي": "#202f59",
+    "كحلي": "#68434d",
     "أزرق": "#4389c7",
     "أزرق سماوي": "#9bd8f5",
     "زهري": "#e9a8c2",
@@ -4337,10 +4337,10 @@ const newest = products
   justify-content: center;
   gap: 10px;
   padding: 11px 20px;
-  border: 1px solid #dce7f0;
+  border: 1px solid #f4ebe5;
   border-radius: 30px;
   background: #fff;
-  color: #173a63;
+  color: #68434d;
   text-decoration: none;
   font-size: 13px;
   font-weight: 600;
@@ -4348,7 +4348,7 @@ const newest = products
 }
 
 .azal-contact-link:hover {
-  background: #eaf3fb;
+  background: #f4ebe5;
   transform: translateY(-2px);
 }
 
@@ -4404,15 +4404,15 @@ const newest = products
   padding: 11px;
   border: 1px solid #b9d1e5;
   border-radius: 9px;
-  background: #f1f7fd;
-  color: #173a63;
+  background: #f4ebe5;
+  color: #68434d;
   font: inherit;
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
 }
 .azal-quick-btn:hover {
-  background: #dfedfa;
+  background: #f4ebe5;
 }
 .azal-quick-overlay {
   position: fixed;
@@ -4444,7 +4444,7 @@ const newest = products
   max-height: 520px;
   min-height: 300px;
   object-fit: cover;
-  background: #edf4fa;
+  background: #f4ebe5;
 }
 .azal-quick-info {
   padding: 35px 25px;
@@ -4454,21 +4454,21 @@ const newest = products
   gap: 15px;
 }
 .azal-quick-info small {
-  color: #7896af;
+  color: #a36f79;
   letter-spacing: 2px;
 }
 .azal-quick-info h2 {
-  color: #173a63;
+  color: #68434d;
   margin: 0;
   font-size: 25px;
 }
 .azal-quick-price {
-  color: #275b8b;
+  color: #68434d;
   font-size: 23px;
   font-weight: 800;
 }
 .azal-quick-desc {
-  color: #687e91;
+  color: #a36f79;
   line-height: 1.9;
   font-size: 14px;
   white-space: pre-line;
@@ -4487,7 +4487,7 @@ const newest = products
   cursor: pointer;
 }
 .azal-quick-buy {
-  background: #173a63;
+  background: #68434d;
   color: #fff;
   padding: 14px;
   border: 0;
@@ -4497,12 +4497,12 @@ const newest = products
   cursor: pointer;
 }
 .azal-quick-buy:disabled {
-  background: #aab8c5;
+  background: #f4ebe5;
   cursor: not-allowed;
 }
 .azal-quick-color {
   padding: 11px;
-  border: 1px solid #c9d9e7;
+  border: 1px solid #f4ebe5;
   border-radius: 9px;
   width: 100%;
   font: inherit;
@@ -4793,12 +4793,12 @@ const newest = products
 <!-- AZAL COMPLETE THE LOOK - START -->
 <style>
 .azal-match-box {
-  border-top: 1px solid #e4edf5;
+  border-top: 1px solid #f4ebe5;
   padding-top: 15px;
   margin-top: 5px;
 }
 .azal-match-title {
-  color: #173a63;
+  color: #68434d;
   font-weight: 800;
   font-size: 15px;
   margin-bottom: 12px;
@@ -4811,14 +4811,14 @@ const newest = products
 }
 .azal-match-item {
   flex: 0 0 105px;
-  background: #f5f9fd;
-  border: 1px solid #dce9f5;
+  background: #f4ebe5;
+  border: 1px solid #f4ebe5;
   border-radius: 12px;
   padding: 8px;
   text-align: center;
   cursor: pointer;
   font: inherit;
-  color: #173a63;
+  color: #68434d;
 }
 .azal-match-item img {
   width: 100%;
@@ -4834,7 +4834,7 @@ const newest = products
 .azal-match-item b {
   display: block;
   font-size: 12px;
-  color: #285f99;
+  color: #68434d;
   margin-top: 4px;
 }
 </style>
@@ -4998,13 +4998,13 @@ const newest = products
 .azal-sort-bar label {
   font-size: 14px;
   font-weight: 700;
-  color: #173a63;
+  color: #68434d;
 }
 
 .azal-sort-select {
   background: #fff;
-  color: #173a63;
-  border: 1px solid #d7e4f0;
+  color: #68434d;
+  border: 1px solid #f4ebe5;
   border-radius: 12px;
   padding: 10px 14px;
   font-family: inherit;
@@ -5419,23 +5419,23 @@ const newest = products
 
 /* اسم المتجر */
 .hero h1 {
-  color: #183c67;
+  color: #68434d;
   text-shadow: 3px 5px 20px rgba(228, 145, 185, 0.18);
 }
 
 /* العنوان والوصف */
 .hero h2 {
-  color: #345477;
+  color: #68434d;
   font-weight: 600;
 }
 
 .hero p {
-  color: #687d95;
+  color: #68434d;
 }
 
 /* زر التسوق */
 .hero .btn-primary {
-  background: linear-gradient(110deg, #183c67, #355d8b);
+  background: linear-gradient(110deg, #68434d, #68434d);
   color: white;
   border-radius: 30px;
   padding: 15px 35px;
@@ -5485,7 +5485,7 @@ const newest = products
   margin: 10px 5px;
   padding: 12px 18px;
   background: #fff0f7;
-  color: #153a63;
+  color: #68434d;
   border: 1px solid #eebbd3;
   border-radius: 12px;
   font: bold 14px Tahoma, Arial, sans-serif;
@@ -5571,7 +5571,7 @@ const newest = products
 }
 .cart-head h2{
   margin:2px 0 0;
-  color:#263e52;
+  color:#68434d;
   font-size:23px;
   font-weight:800;
 }
@@ -5607,7 +5607,7 @@ const newest = products
 .cart-info{min-width:0;text-align:right}
 .cart-info b{
   display:block;
-  color:#2b4052;
+  color:#68434d;
   font-size:13px;
   line-height:1.7;
 }
@@ -5624,13 +5624,13 @@ const newest = products
   border:1px solid #ead9df;
   border-radius:8px;
   background:#fff;
-  color:#344c60;
+  color:#68434d;
   font-size:16px;
   cursor:pointer;
 }
 .qty span{
   min-width:17px;
-  color:#35495a;
+  color:#68434d;
   font-size:12px;
   font-weight:800;
   text-align:center;
@@ -5648,18 +5648,18 @@ const newest = products
   border:1px solid #f0e0e6;
   border-radius:13px;
   background:linear-gradient(135deg,#fff7f9,#f7f9fb);
-  color:#2b4052;
+  color:#68434d;
 }
 .checkout h3{
   margin:22px 0 12px;
-  color:#2b4052;
+  color:#68434d;
   font-size:17px;
 }
 .checkout input,.checkout textarea{
   border:1px solid #eadfe3;
   border-radius:10px;
   background:#fff;
-  color:#34495a;
+  color:#68434d;
   transition:border-color .2s,box-shadow .2s;
 }
 .checkout input:focus,.checkout textarea:focus{
@@ -5950,7 +5950,7 @@ const newest = products
 }
 .favorites-head-copy{display:flex;flex-direction:column;gap:4px}
 .favorites-kicker{color:#c17b94;font-size:9px;font-weight:800;letter-spacing:2px;direction:ltr;text-align:right}
-.favorites-head h2{margin:2px 0 0;color:#263e52;font-size:23px;font-weight:800}
+.favorites-head h2{margin:2px 0 0;color:#68434d;font-size:23px;font-weight:800}
 .favorites-head p{margin:0;color:#9a9da3;font-size:11px}
 .favorites-close{
   width:34px;height:34px;border:1px solid #f0e6e9;border-radius:50%;
@@ -5959,12 +5959,12 @@ const newest = products
 #favoritesDrawerItems .cart-row{align-items:center;gap:13px;padding:15px 0;border-bottom:1px solid #f2eaec}
 #favoritesDrawerItems .cart-row img{width:78px;height:91px;flex:0 0 78px;border-radius:11px;object-fit:cover;background:#f8f2f4}
 #favoritesDrawerItems .cart-info{min-width:0;text-align:right}
-#favoritesDrawerItems .cart-info b{display:block;color:#2b4052;font-size:13px;line-height:1.7}
+#favoritesDrawerItems .cart-info b{display:block;color:#68434d;font-size:13px;line-height:1.7}
 #favoritesDrawerItems .cart-price{margin-top:3px;color:#bd7891;font-size:12px;font-weight:800}
 .favorites-actions{display:flex;align-items:center;gap:8px;margin-top:9px;flex-wrap:wrap}
 .favorites-add-cart{
   border:0;border-radius:8px;padding:7px 11px;
-  background:#153a63;color:#fff;font-size:11px;font-weight:700;
+  background:#68434d;color:#fff;font-size:11px;font-weight:700;
 }
 .favorites-remove{
   border:0;background:none;color:#c27f96;font-size:11px;cursor:pointer;
@@ -6049,9 +6049,9 @@ const newest = products
   padding:0 !important;
   overflow:hidden !important;
   isolation:isolate;
-  border:1px solid #d8e6f0 !important;
+  border:1px solid #a36f79 !important;
   border-radius:20px !important;
-  background:#edf4f9 !important;
+  background:#f4ebe5 !important;
   text-align:right !important;
   box-shadow:0 9px 26px rgba(21,58,99,.08) !important;
 }
@@ -6086,11 +6086,11 @@ const newest = products
   flex-direction:column;
   align-items:flex-start;
   gap:2px;
-  color:#153a63 !important;
+  color:#68434d !important;
 }
 .category-card-copy h3{
   margin:0 !important;
-  color:#153a63 !important;
+  color:#68434d !important;
   font-family:"Cairo",Arial,sans-serif;
   font-size:22px !important;
   line-height:1.5;
@@ -6098,7 +6098,7 @@ const newest = products
   text-shadow:0 1px 8px rgba(255,255,255,.8);
 }
 .category-card-copy > span{
-  color:#526d84 !important;
+  color:#68434d !important;
   font-size:12px !important;
   font-weight:700;
 }
@@ -6106,10 +6106,10 @@ const newest = products
 .category-card::after{display:none !important}
 .category-card:hover .category-card-image{transform:scale(1.035)}
 .category-card.active{
-  border:2px solid #376b9d !important;
-  background:#e8f1f8 !important;
+  border:2px solid #68434d !important;
+  background:#f4ebe5 !important;
 }
-.category-card.active .category-card-copy h3{color:#102f50 !important}
+.category-card.active .category-card-copy h3{color:#68434d !important}
 @media(max-width:950px){
   .categories{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
 }

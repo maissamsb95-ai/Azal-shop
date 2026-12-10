@@ -1179,10 +1179,7 @@ const categoryList = [
   "ساعات",
   "الهدايا",
   "عطور",
-    "ميكب أب وسكين كير",
-  "فيزون ستاتي",
-  "قسم الأطفال",
-  "القسم الشتوي"
+  "قسم الأطفال"
 ];
 
 let products=[];
@@ -1230,7 +1227,9 @@ async function loadProducts(){
 
     if (error) throw error;
 
-    products = Array.isArray(data) ? data : [];
+    products = (Array.isArray(data) ? data : []).filter(p =>
+      !/ميكب|ميك\s*أب|مكياج|سكين\s*كير/i.test(String(p.category || ""))
+    );
     renderCategories();
     renderProducts();
 
@@ -1244,19 +1243,52 @@ async function loadProducts(){
   }
 }
 
+function categoryImageFor(cat){
+  const preferredNames = {
+    "شالات": ["شال مودال الغزال", "مودال الغزال"],
+    "مكملات حجاب": ["لاصق شال", "معاصم دانتيل", "قبة قميص"],
+    "ملابس صلاة": ["اسدال معرق مع شال عماني", "اسدال عماني", "طقم صلاة مخمل قطعتين"],
+    "إكسسوارات نسائية": ["سنسال فراشة ذهبي", "عقد PANADORA", "اسوارة توليب"],
+    "شنط وجزادين": ["شنطة ديور", "شنطة ماركة كوتش", "شنطة YSL"],
+    "ساعات": ["طقم ساعة واسوارتين ذهبي", "ساعة ماركة رولكس"],
+    "الهدايا": ["بكيج عطور Story of love", "بكيج Baby powder"],
+    "عطور": ["عطر يارا", "عطر PRIVATE"],
+    "قسم الأطفال": ["اسوارة اطفال ليرة", "خواتم اطفال"]
+  };
+
+  const items = products.filter(p => p.category === cat && p.image_url);
+  const preferences = preferredNames[cat] || [];
+
+  for (const preferred of preferences){
+    const match = items.find(p =>
+      String(p.name || "").toLowerCase().includes(preferred.toLowerCase())
+    );
+    if (match) return match;
+  }
+
+  return items[0] || null;
+}
+
 function renderCategories(){
   const box = document.getElementById("categories");
 
   box.innerHTML = categoryList.map((cat, index) => {
     if (cat === "الكل") return "";
+    const product = categoryImageFor(cat);
+    const image = product
+      ? `<img class="category-card-image" src="${escapeHTML(product.image_url)}" alt="${escapeHTML(product.name || cat)}" loading="lazy">`
+      : "";
 
     return `
       <button class="category-card ${cat === currentCategory ? "active" : ""}"
-        onclick="selectCategory(${index})">
-
-        <h3>${escapeHTML(cat)}</h3>
-
-        <span>تسوّقي القسم</span>
+        onclick="selectCategory(${index})"
+        aria-label="تسوّقي قسم ${escapeHTML(cat)}">
+        ${image}
+        <span class="category-card-shade" aria-hidden="true"></span>
+        <span class="category-card-copy">
+          <h3>${escapeHTML(cat)}</h3>
+          <span>تسوّقي القسم</span>
+        </span>
       </button>
     `;
   }).join("");
@@ -5966,6 +5998,96 @@ const newest = products
 })();
 </script>
 <!-- END AZAL FAVORITES DRAWER 2026-11-06 -->
+
+
+<style id="azal-category-image-refresh">
+.categories{
+  grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+  gap:18px !important;
+}
+.category-card{
+  position:relative !important;
+  display:block !important;
+  width:100%;
+  min-height:245px !important;
+  padding:0 !important;
+  overflow:hidden !important;
+  isolation:isolate;
+  border:1px solid #d8e6f0 !important;
+  border-radius:20px !important;
+  background:#f4f8fb !important;
+  text-align:right !important;
+  box-shadow:0 9px 26px rgba(21,58,99,.08) !important;
+}
+.category-card-image{
+  position:absolute;
+  inset:0;
+  z-index:-2;
+  width:100%;
+  height:100%;
+  padding:12px 12px 54px;
+  object-fit:contain;
+  object-position:center;
+  display:block;
+  background:#f8fbfd;
+  transition:transform .35s ease;
+}
+.category-card-shade{
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background:linear-gradient(180deg,rgba(248,251,253,0) 38%,rgba(248,251,253,.72) 68%,#f8fbfd 100%);
+  pointer-events:none;
+}
+.category-card-copy{
+  position:absolute;
+  right:18px;
+  bottom:13px;
+  left:12px;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:2px;
+  color:#153a63 !important;
+}
+.category-card-copy h3{
+  margin:0 !important;
+  color:#153a63 !important;
+  font-family:"Cairo",Arial,sans-serif;
+  font-size:22px !important;
+  line-height:1.5;
+  font-weight:800 !important;
+  text-shadow:0 1px 8px rgba(255,255,255,.8);
+}
+.category-card-copy > span{
+  color:#526d84 !important;
+  font-size:12px !important;
+  font-weight:700;
+}
+.category-card::before{display:none !important;content:none !important}
+.category-card::after{display:none !important}
+.category-card:hover .category-card-image{transform:scale(1.035)}
+.category-card.active{
+  border:2px solid #376b9d !important;
+  background:#f1f7fc !important;
+}
+.category-card.active .category-card-copy h3{color:#102f50 !important}
+@media(max-width:950px){
+  .categories{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+}
+@media(max-width:700px){
+  .categories{gap:11px !important}
+  .category-card{min-height:205px !important;border-radius:16px !important}
+  .category-card-image{padding:8px 7px 48px}
+  .category-card-copy{right:12px;bottom:10px}
+  .category-card-copy h3{font-size:18px !important}
+  .category-card-copy > span{font-size:11px !important}
+}
+@media(max-width:390px){
+  .category-card{min-height:180px !important}
+  .category-card-copy h3{font-size:16px !important}
+}
+</style>
 
 </body>
 </html>

@@ -6014,32 +6014,34 @@ const newest = products
   isolation:isolate;
   border:1px solid #d8e6f0 !important;
   border-radius:20px !important;
-  background:#f4f8fb !important;
+  background:#edf4f9 !important;
   text-align:right !important;
   box-shadow:0 9px 26px rgba(21,58,99,.08) !important;
 }
 .category-card-image{
   position:absolute;
   inset:0;
-  z-index:-2;
+  z-index:0;
   width:100%;
   height:100%;
-  padding:12px 12px 54px;
+  padding:0;
   object-fit:contain;
   object-position:center;
   display:block;
-  background:#f8fbfd;
+  background:transparent;
+  mix-blend-mode:multiply;
   transition:transform .35s ease;
 }
 .category-card-shade{
   position:absolute;
   inset:0;
-  z-index:-1;
-  background:linear-gradient(180deg,rgba(248,251,253,0) 38%,rgba(248,251,253,.72) 68%,#f8fbfd 100%);
+  z-index:1;
+  background:linear-gradient(180deg,rgba(237,244,249,0) 52%,rgba(237,244,249,.12) 72%,rgba(237,244,249,.88) 100%);
   pointer-events:none;
 }
 .category-card-copy{
   position:absolute;
+  z-index:2;
   right:18px;
   bottom:13px;
   left:12px;
@@ -6068,7 +6070,7 @@ const newest = products
 .category-card:hover .category-card-image{transform:scale(1.035)}
 .category-card.active{
   border:2px solid #376b9d !important;
-  background:#f1f7fc !important;
+  background:#e8f1f8 !important;
 }
 .category-card.active .category-card-copy h3{color:#102f50 !important}
 @media(max-width:950px){
@@ -6077,7 +6079,6 @@ const newest = products
 @media(max-width:700px){
   .categories{gap:11px !important}
   .category-card{min-height:205px !important;border-radius:16px !important}
-  .category-card-image{padding:8px 7px 48px}
   .category-card-copy{right:12px;bottom:10px}
   .category-card-copy h3{font-size:18px !important}
   .category-card-copy > span{font-size:11px !important}

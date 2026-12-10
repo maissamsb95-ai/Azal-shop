@@ -9,7 +9,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&family=Playfair+Display:wght@500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap');
 
 :root{
   --navy:#153a63;
@@ -1281,7 +1281,9 @@ function renderAzalProductVisuals(){
   const heroBox = document.getElementById("azalHeroArt");
   const promoBox = document.getElementById("azalPromoArt");
   const heroProduct = categoryImageFor("شالات") || products.find(p => p.image_url);
-  const promoProduct = categoryImageFor("ملابس صلاة") ||
+  const promoProduct = products.find(p =>
+    String(p.name || "").includes("شال كشميري") && p.image_url
+  ) || categoryImageFor("شالات") ||
     products.find(p => p.image_url && (!heroProduct || Number(p.id) !== Number(heroProduct.id)));
 
   if(heroBox && heroProduct && heroProduct.image_url){
@@ -1708,16 +1710,16 @@ loadProducts();
   favicon.type="image/svg+xml";
   favicon.href=`data:image/svg+xml,
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-    <rect width="100" height="100" rx="24" fill="%23f3f8fc"/>
+    <rect width="100" height="100" rx="24" fill="%23fbf3ef"/>
     <circle cx="50" cy="50" r="42"
-      fill="none" stroke="%23376b9d" stroke-width="4"/>
+      fill="none" stroke="%23a36f79" stroke-width="4"/>
     <text x="50" y="68" text-anchor="middle"
       font-family="Georgia" font-size="58"
-      font-weight="700" fill="%23153a63">A</text>
+      font-weight="700" fill="%2368434d">A</text>
     <path d="M68 25c12-9 20-4 14 7-4 7-11 10-17 11
              5-5 7-11 3-18zm-2 19c12 0 18 7 9 14
              -6 5-13 3-18 0 5-2 8-7 9-14z"
-      fill="%238eb9da"/>
+      fill="%23e7a9bb"/>
   </svg>`;
   document.head.appendChild(favicon);
 })();
@@ -1846,13 +1848,20 @@ renderProducts=function(){
         </h3>
 
         ${
-          p.description
-          ?`
-          <div class="product-description">
-            ${escapeHTML(p.description)}
+          Number(p.id) === 60
+          ? `
+          <div class="product-swatches" aria-label="الألوان المتوفرة: أبيض وأسود">
+            <span class="product-swatch-option"><i class="product-swatch swatch-white"></i><small>أبيض</small></span>
+            <span class="product-swatch-option"><i class="product-swatch swatch-black"></i><small>أسود</small></span>
           </div>
           `
-          :""
+          : p.description
+            ? `
+            <div class="product-description">
+              ${escapeHTML(p.description)}
+            </div>
+            `
+            : ""
         }
 
         <div class="price">
@@ -6519,5 +6528,53 @@ footer{
 </style>
 <!-- END AZAL FINAL PINK BRAND POLISH -->
 
+<!-- AZAL COMPLETE ROSE PALETTE + TYPOGRAPHY + PRODUCT SWATCHES -->
+<style id="azal-complete-rose-polish">
+:root{--navy:#68434d!important;--blue:#a36f79!important;--sky:#f3e6e2!important;--soft:#fbf7f2!important;--ice:#f4ebe5!important;--text:#49383a!important;--muted:#927d78!important;--line:#eadbd5!important;--white:#fffdf9!important;--danger:#a34e54!important;--shadow:0 18px 48px rgba(104,67,77,.11)!important}
+html,body{background:#fbf8f4!important;color:#49383a!important;font-family:"Amiri","Cormorant Garamond",serif!important}
+body *{font-family:"Amiri","Cormorant Garamond",serif!important;border-color:#eadbd5}
+button,input,textarea,select{font-family:"Amiri","Cormorant Garamond",serif!important}
+h1,h2,h3,h4,h5,h6,.section-title,.products-top,.logo-main,.footer-brand,.product h3,.price,.kicker,.hero-product-note,.topbar{font-family:"Amiri","Cormorant Garamond",serif!important}
+.logo-main,.footer-brand{font-family:"Cormorant Garamond","Amiri",serif!important;font-style:italic!important;font-weight:700!important;letter-spacing:1.2px!important}
+.logo-main{font-size:43px!important;color:#68434d!important}
+.footer-brand{font-size:35px!important;color:#fff7f2!important}
+.topbar{background:linear-gradient(90deg,#a8757e,#bd9295,#a8757e)!important;color:#fffaf7!important}
+header,.header-main,.navbar,.navbar-inner{background:#fffaf6!important;border-color:#eadbd5!important}
+.navbar button,.navbar a,.icon,.header-actions .icon{color:#87545f!important}
+.navbar button:hover,.navbar a:hover,.icon:hover{color:#a36f79!important;background:#f7e9e6!important}
+.hero{background:radial-gradient(circle at 12% 16%,rgba(255,255,255,.88),transparent 34%),linear-gradient(112deg,#fbf1ed 0%,#ead4d0 54%,#f8eee8 100%)!important}
+.hero h1,.hero h2,.section-title h2,.products-top h2,.product h3,.product-cat,.product-description,.price{color:#68434d!important}
+.hero p,.section-title p,.products-top small,.product-description{color:#927d78!important}
+.perks,.perk,.product,.product-body,.product-image,.search-panel input,.cart,.cart-head,.cart-row,.checkout input,.checkout textarea,.azal-review-card,.azal-review-empty,.total,.message.success-message,.empty,.newsletter,.newsletter-box{background-color:#fffaf6!important;border-color:#eadbd5!important}
+.product-image{background:#f4ebe5!important}
+.product{height:100%!important;display:flex!important;flex-direction:column!important;border:1px solid #eadbd5!important;box-shadow:0 8px 24px rgba(104,67,77,.07)!important}
+.product-body{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;align-items:stretch!important}
+.product-description{color:#927d78!important;line-height:1.65!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important;min-height:0!important;max-height:3.3em!important}
+.product-swatches{min-height:34px!important;height:34px!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:18px!important;margin:4px 0 8px!important}
+.product-swatch-option{display:inline-flex!important;flex-direction:row!important;align-items:center!important;gap:6px!important;height:26px!important;color:#80666a!important;font-size:12px!important}
+.product-swatch{display:inline-block!important;width:17px!important;height:17px!important;min-width:17px!important;border-radius:50%!important;border:1px solid #cdb9b5!important;box-shadow:0 1px 3px rgba(80,50,55,.12)!important}
+.swatch-white{background:#fff!important}.swatch-black{background:#292426!important;border-color:#292426!important}
+.product-body .price{margin-top:auto!important}
+.product .add,.btn,.btn-primary,.add,.checkout button,.azal-review-link,.cart-count,.favorites-count{background:#9f6874!important;color:#fffaf7!important;border-color:#9f6874!important}
+.product .add:hover,.btn:hover,.btn-primary:hover,.add:hover,.checkout button:hover{background:#87545f!important;color:#fff!important}
+.qty button{background:#f3e6e2!important;color:#87545f!important;border-color:#e8d9d2!important}
+.product-badge{background:#fffaf6!important;color:#87545f!important;border-color:#eadbd5!important}
+.heart,.favorite-product{color:#a36f79!important}.heart.is-active,.favorite-product.is-active{color:#c96f91!important}
+.total{background:#f3e6e2!important;color:#68434d!important}
+.message.success-message{color:#68434d!important;background:#f8eeea!important}
+input,textarea,select{background:#fffdf9!important;color:#49383a!important;border-color:#e5d3cc!important}
+input::placeholder,textarea::placeholder{color:#a58d85!important}
+footer{background:linear-gradient(135deg,#68434d 0%,#805762 55%,#68434d 100%)!important;color:#fffaf7!important;border-top:4px solid #c99da0!important}
+.footer-inner h4{color:#f6e5e0!important}.footer-inner p,.footer-inner small,.footer-bottom{color:#f0d9d7!important}
+.footer-bottom{background:rgba(65,37,47,.22)!important;border-color:rgba(255,240,235,.2)!important}
+.azal-butterfly{filter:drop-shadow(0 3px 5px rgba(168,91,119,.28))!important}
+.azal-butterfly .wing{background:linear-gradient(145deg,#ffe5ed 5%,#f3a9c0 48%,#c96f91 100%)!important;border:1px solid rgba(158,75,106,.38)!important}
+.azal-butterfly .body{background:#9c536e!important}
+.azal-reviews-section{background:#f7eeea!important}.azal-review-card{background:#fffdf9!important}
+.azal-review-stars{color:#c99a4b!important}.azal-review-comment{color:#665451!important}.azal-review-date{color:#a58d85!important}
+.promo{background:#b17d83!important}.promo-copy,.promo-copy h2,.promo-copy p,.promo-copy small{color:#fffaf7!important}.promo-art{background:#f0e1da!important}
+@media(max-width:700px){.logo-main{font-size:37px!important}.product-swatches{height:32px!important;min-height:32px!important}}
+</style>
+<!-- END AZAL COMPLETE ROSE POLISH -->
 </body>
 </html>

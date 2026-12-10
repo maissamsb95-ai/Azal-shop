@@ -1254,14 +1254,14 @@ async function loadProducts(){
 function categoryImageFor(cat){
   const preferredNames = {
     "شالات": ["شال مودال الغزال", "مودال الغزال"],
-    "مكملات حجاب": ["لاصق شال", "معاصم دانتيل", "قبة قميص"],
-    "ملابس صلاة": ["طقم صلاة مخمل قطعتين", "طقم صلاة قطعة وحدة مطرز"],
-    "إكسسوارات نسائية": ["سنسال فراشة ذهبي", "عقد PANADORA", "اسوارة توليب"],
+    "مكملات حجاب": ["بلوزة بدي نص كم"],
+    "ملابس صلاة": ["طقم صلاة قطعة وحدة مطرز"],
+    "إكسسوارات نسائية": ["اسوارة فان كليف ستانلس27"],
     "شنط وجزادين": ["شنطة ديور", "شنطة ماركة كوتش", "شنطة YSL"],
-    "ساعات": ["طقم ساعة واسوارتين ذهبي", "ساعة ماركة رولكس"],
+    "ساعات": ["ساعة ماركة رولكس ذهبية"],
     "الهدايا": ["بكيج عطور Story of love", "بكيج Baby powder"],
-    "عطور": ["عطر يارا", "عطر PRIVATE"],
-    "قسم الأطفال": ["اسوارة اطفال ليرة", "خواتم اطفال"]
+    "عطور": ["عطر حياتي"],
+    "قسم الأطفال": ["حلق اطفال كبس"]
   };
 
   const items = products.filter(p => p.category === cat && p.image_url);
@@ -1282,9 +1282,9 @@ function renderAzalProductVisuals(){
   const promoBox = document.getElementById("azalPromoArt");
   const heroProduct = categoryImageFor("شالات") || products.find(p => p.image_url);
   const promoProduct = products.find(p =>
-    Number(p.id) === 59 && p.image_url
+    Number(p.id) === 18 && p.image_url
   ) || products.find(p =>
-    String(p.name || "").includes("حلق ستانلس ١") && p.image_url
+    String(p.name || "").includes("اسوارة فراشة روسي") && p.image_url
   ) || products.find(p => p.image_url && (!heroProduct || Number(p.id) !== Number(heroProduct.id)));
 
   if(heroBox && heroProduct && heroProduct.image_url){

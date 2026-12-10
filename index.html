@@ -1280,7 +1280,11 @@ function categoryImageFor(cat){
 function renderAzalProductVisuals(){
   const heroBox = document.getElementById("azalHeroArt");
   const promoBox = document.getElementById("azalPromoArt");
-  const heroProduct = categoryImageFor("شالات") || products.find(p => p.image_url);
+  const heroProduct = products.find(p =>
+    Number(p.id) === 59 && p.image_url
+  ) || products.find(p =>
+    String(p.name || "").trim() === "حلق ستانلس ١" && p.image_url
+  ) || categoryImageFor("شالات") || products.find(p => p.image_url);
   const promoProduct = products.find(p =>
     Number(p.id) === 18 && p.image_url
   ) || products.find(p =>

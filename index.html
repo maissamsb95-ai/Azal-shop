@@ -22,7 +22,7 @@
   --line:#f4ebe5;
   --white:#fff;
   --danger:#a94c4c;
-  --shadow:0 18px 50px rgba(23,58,99,.10);
+  --shadow:0 18px 50px rgba(104,67,77,.10);
 }
 
 *{box-sizing:border-box}
@@ -190,7 +190,7 @@ header{
   width:580px;
   height:580px;
   border-radius:50%;
-  border:1px solid rgba(21,58,99,.07);
+  border:1px solid rgba(104,67,77,.07);
   left:-230px;
   bottom:-330px;
 }
@@ -200,7 +200,7 @@ header{
   position:absolute;
   left:4%;
   bottom:-40px;
-  color:rgba(21,58,99,.035);
+  color:rgba(104,67,77,.035);
   font-family:"Playfair Display",serif;
   font-size:220px;
   letter-spacing:20px;
@@ -267,7 +267,7 @@ header{
 
 .btn-primary:hover{
   transform:translateY(-2px);
-  box-shadow:0 12px 25px rgba(21,58,99,.2);
+  box-shadow:0 12px 25px rgba(104,67,77,.2);
 }
 
 .hero-art{
@@ -449,7 +449,7 @@ header{
   max-width:1280px;
   min-height:280px;
   background:
-    linear-gradient(90deg,rgba(21,58,99,.97),rgba(46,93,136,.88)),
+    linear-gradient(90deg,rgba(104,67,77,.97),rgba(46,93,136,.88)),
     #68434d;
   color:#fff;
   display:flex;
@@ -1620,7 +1620,7 @@ loadProducts();
   border:1px solid rgba(220,231,240,.85);
   border-radius:15px;
   overflow:hidden;
-  box-shadow:0 8px 25px rgba(21,58,99,.06);
+  box-shadow:0 8px 25px rgba(104,67,77,.06);
   animation:azalRise .5s ease both;
 }
 
@@ -1630,7 +1630,7 @@ loadProducts();
 
 .product:hover{
   transform:translateY(-8px);
-  box-shadow:0 20px 45px rgba(21,58,99,.14);
+  box-shadow:0 20px 45px rgba(104,67,77,.14);
 }
 
 .category-card{
@@ -2430,14 +2430,14 @@ header{
   background:#fff !important;
   border-radius:22px !important;
   border:1px solid rgba(210,226,238,.8) !important;
-  box-shadow:0 10px 35px rgba(21,58,99,.075) !important;
+  box-shadow:0 10px 35px rgba(104,67,77,.075) !important;
   overflow:hidden;
   transition:.4s cubic-bezier(.2,.8,.2,1) !important;
 }
 
 .product:hover{
   transform:translateY(-11px) !important;
-  box-shadow:0 25px 55px rgba(21,58,99,.16) !important;
+  box-shadow:0 25px 55px rgba(104,67,77,.16) !important;
 }
 
 .product-image{
@@ -2515,7 +2515,7 @@ header{
   max-width:850px !important;
   padding:45px !important;
   border-radius:28px;
-  box-shadow:0 15px 50px rgba(21,58,99,.08);
+  box-shadow:0 15px 50px rgba(104,67,77,.08);
 }
 
 /* ===== السلة ===== */
@@ -2709,7 +2709,7 @@ document.querySelectorAll(".perk-icon").forEach((el,i)=>{
   left:50%;
   z-index:10;
   pointer-events:none;
-  filter:drop-shadow(0 3px 4px rgba(25,73,111,.20));
+  filter:drop-shadow(0 3px 4px rgba(168,91,119,.20));
   animation:
     butterflyFly 7s ease-in-out infinite,
     butterflyBob 1.2s ease-in-out infinite alternate;
@@ -2728,7 +2728,7 @@ document.querySelectorAll(".perk-icon").forEach((el,i)=>{
       #e7b8c5 48%,
       #68434d 100%
     );
-  border:1px solid rgba(25,72,109,.28);
+  border:1px solid rgba(168,91,119,.28);
 }
 
 /* الجناح الأول */
@@ -2918,7 +2918,7 @@ document.querySelectorAll(".perk-icon").forEach((el,i)=>{
   z-index:20;
   pointer-events:none;
   transform-origin:center;
-  filter:drop-shadow(0 3px 4px rgba(21,58,99,.18));
+  filter:drop-shadow(0 3px 4px rgba(104,67,77,.18));
 }
 
 .azal-fly svg{
@@ -6053,7 +6053,7 @@ const newest = products
   border-radius:20px !important;
   background:#f4ebe5 !important;
   text-align:right !important;
-  box-shadow:0 9px 26px rgba(21,58,99,.08) !important;
+  box-shadow:0 9px 26px rgba(104,67,77,.08) !important;
 }
 .category-card-image{
   position:absolute;
@@ -6576,5 +6576,17 @@ footer{background:linear-gradient(135deg,#68434d 0%,#805762 55%,#68434d 100%)!im
 @media(max-width:700px){.logo-main{font-size:37px!important}.product-swatches{height:32px!important;min-height:32px!important}}
 </style>
 <!-- END AZAL COMPLETE ROSE POLISH -->
+<style id="azal-wordmark-everywhere">
+.logo-main,.footer-brand,.hero h1,.story h2,.perk strong,
+.footer-inner h4,.hero:after,.promo:after{
+  font-family:"Cormorant Garamond","Amiri",serif!important;
+  font-style:italic!important;
+  letter-spacing:1.2px!important;
+  color:#68434d!important;
+}
+.hero h1{font-size:clamp(66px,8vw,108px)!important}
+.story h2{font-size:clamp(38px,5vw,58px)!important}
+.hero:after,.promo:after{color:rgba(104,67,77,.045)!important}
+</style>
 </body>
 </html>
